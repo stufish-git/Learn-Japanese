@@ -6,6 +6,7 @@ An installable web app (PWA) for learning essential Japanese travel phrases: num
 - 語 on each phrase shows it word by word; tap a word to hear it alone.
 - Building blocks: the sentence patterns and particles behind the phrases.
 - Hands-free: listen-and-repeat sessions (English → Japanese → slow → Japanese → your turn) that keep playing with the screen locked. Workout mixes, explained tracks and per-section tracks.
+- Flashcards for any section, Starred or all sections: Japanese → English, English → Japanese or mixed, with a listening-only option and Got it / Again.
 - Woman or man voice.
 - "Save for offline" keeps every recording for the chosen voice on the phone.
 

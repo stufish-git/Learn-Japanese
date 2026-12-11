@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Japanese">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="claude:search" content="A Japanese travel phrasebook app with spoken audio and English subtitles, plus word-by-word breakdowns, a building-blocks guide to common sentence patterns and particles, and a hands-free listen-and-repeat mode, with a choice of a woman’s or a man’s voice for running or workouts that keeps playing with the screen locked. Pick a scene such as a bar, restaurant, hotel reception, transport, shopping or emergencies, tap a phrase to hear it read aloud in Japanese, and watch the English subtitle appear under the Japanese and romaji. Recorded audio with an indigo cinema-style player with vermilion accents, starred favourites, slow mode and a play-the-whole-scene button.">
+<meta name="claude:search" content="A Japanese travel phrasebook app with spoken audio and English subtitles, plus word-by-word breakdowns, a building-blocks guide to common sentence patterns and particles, flashcards in both directions, and a hands-free listen-and-repeat mode, with a choice of a woman’s or a man’s voice for running or workouts that keeps playing with the screen locked. Pick a scene such as a bar, restaurant, hotel reception, transport, shopping or emergencies, tap a phrase to hear it read aloud in Japanese, and watch the English subtitle appear under the Japanese and romaji. Recorded audio with an indigo cinema-style player with vermilion accents, starred favourites, slow mode and a play-the-whole-scene button.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Shippori+Mincho+B1:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -106,7 +106,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
 
 <style>
-.learn{display:none;padding:16px 0 40px}
+.learn{display:none;padding-top:16px;padding-bottom:40px}
 .lv .learn{display:block}.lv .stage,.lv main{display:none}
 .lp{background:#0b1020;color:#fff;border-radius:18px;padding:20px 18px 18px;box-shadow:0 14px 34px -18px rgba(10,16,40,.7)}
 .lp h2{margin:0;font-size:15px;font-weight:500;color:#aeb8d6}
@@ -172,7 +172,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .chip .ce{font-size:14px;color:var(--soft)}
 .chip.pt{border-style:dashed}
 .chip.on{border-color:var(--red);box-shadow:inset 0 -3px 0 var(--red)}
-.pv{display:none;padding:16px 0 40px}.pvv .pv{display:block}.pvv .stage,.pvv main{display:none}
+.pv{display:none;padding-top:16px;padding-bottom:40px}.pvv .pv{display:block}.pvv .stage,.pvv main{display:none}
 .pc{border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px;background:var(--bg)}
 .pc h3{margin:0;font-size:24px;line-height:1.2;font-family:"Shippori Mincho B1",serif}
 .pc .pr{color:var(--red);font-weight:700;margin-top:2px}
@@ -193,6 +193,43 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div id="pats"></div>
   <div class="pc"><h3>Little words (particles)</h3><p>Short words that sit after a noun and say what job it does. Each sounds just like its romaji.</p><table class="ptab" id="parts"></table></div>
 </section>
+
+
+<style>
+.fv{display:none;padding-top:16px;padding-bottom:40px}.fvv .fv{display:block}.fvv .stage,.fvv main{display:none}
+.fset h2{margin:0 0 4px;font-size:24px}.fset>p{margin:0 0 14px;color:var(--soft)}
+.fgrp{margin:0 0 16px}.fgrp h3{font-size:15px;margin:0 0 8px}
+.fopts{display:flex;flex-wrap:wrap;gap:8px}
+.fopts button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:44px;font-size:15px}
+.fopts button[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:#fff}
+.fopts small{color:var(--soft);font-size:13px;margin-left:4px}
+.fopts button[aria-pressed=true] small{color:#c9d1ea}
+.fgo{border:0;background:var(--red);color:#fff;border-radius:14px;min-height:52px;padding:0 28px;font-size:17px;font-weight:700;margin-top:4px}
+.fhint{color:var(--soft);font-size:14px;margin:6px 0 0}
+.fprog{display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:14px;margin-bottom:10px;gap:10px}
+.fprog button{border:0;background:none;color:var(--soft);min-height:44px;padding:0 4px;font-size:14px;text-decoration:underline}
+.fpb{height:4px;background:var(--line);border-radius:4px;margin-bottom:14px;overflow:hidden}.fpb i{display:block;height:100%;background:var(--red)}
+.fcard{background:#0b1020;color:#fff;border-radius:18px;min-height:300px;padding:22px 18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;cursor:pointer;box-shadow:0 14px 34px -18px rgba(10,16,40,.7)}
+.fcard .fl{font-size:13px;color:#aeb8d6;text-transform:none;margin-bottom:6px}
+.fcard .fbig{font-size:clamp(26px,7vw,38px);font-weight:800;line-height:1.25;text-wrap:balance}
+.fcard .fen{font-size:clamp(22px,5.6vw,28px);font-weight:700;line-height:1.25;text-wrap:balance}
+.fcard .fro{color:#aeb8d6;font-size:15px}
+.fcard .fsm{font-size:19px;font-family:"Shippori Mincho B1",serif;font-weight:700;margin-top:8px}
+.fcard .ftip{color:#c9d1ea;font-size:14px;margin-top:6px}
+.fcard .ftap{color:#7f8bb0;font-size:13px;margin-top:14px}
+.fcard .fear{width:74px;height:74px;border-radius:50%;background:#1e2742;display:grid;place-items:center;margin:4px auto}
+.fbd{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.fbd .chip{padding:6px 10px;min-height:0;background:#141c35;border-color:#2c3963;color:#fff}.fbd .chip .cj{font-size:16px}.fbd .chip .ce{color:#aeb8d6;font-size:13px}.fbd .chip .cr{color:#ff8a76}
+.fbtns{display:flex;gap:10px;margin-top:14px}
+.fv .fbtns{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:2}
+.fdone .fbtns{position:static}
+.fbtns button{flex:1;min-height:52px;border-radius:14px;font-size:16px;font-weight:700;border:1px solid var(--line);background:var(--card)}
+.fbtns .ok{background:var(--ai);border-color:var(--ai);color:#fff}
+.fbtns .ag{border-color:var(--red);color:var(--red);background:var(--bg)}
+.fdone{text-align:center;padding:30px 10px}.fdone h2{font-size:28px;margin:0 0 6px}.fdone p{color:var(--soft);margin:0 0 18px}
+.fdone .fbtns{flex-direction:column;max-width:360px;margin:0 auto}
+</style>
+<section class="wrap fv" aria-label="Flashcards"><div id="fc"></div></section>
 
 <style>
 .tools{display:flex;gap:8px;align-items:center;margin:8px 0 4px}
@@ -360,7 +397,7 @@ const save=()=>{try{localStorage.setItem('jp-phr-st',JSON.stringify(st));localSt
 let cur=ALL[0],queue=[],timer=null,tick=null;
 
 function tabs(){
-  const t=[`<button class="tab" role="tab" data-sc="learn" aria-selected="${st.sc==='learn'}"><b>聴</b>Hands-free</button>`,`<button class="tab" role="tab" data-sc="pat" aria-selected="${st.sc==='pat'}"><b>型</b>Building blocks</button>`,...S.map(s=>`<button class="tab" role="tab" data-sc="${s.id}" aria-selected="${st.sc===s.id}"><b>${s.k}</b>${esc(s.name)}</button>`),
+  const t=[`<button class="tab" role="tab" data-sc="learn" aria-selected="${st.sc==='learn'}"><b>聴</b>Hands-free</button>`,`<button class="tab" role="tab" data-sc="pat" aria-selected="${st.sc==='pat'}"><b>型</b>Building blocks</button>`,`<button class="tab" role="tab" data-sc="fc" aria-selected="${st.sc==='fc'}"><b>札</b>Flashcards</button>`,...S.map(s=>`<button class="tab" role="tab" data-sc="${s.id}" aria-selected="${st.sc===s.id}"><b>${s.k}</b>${esc(s.name)}</button>`),
     `<button class="tab" role="tab" data-sc="fav" aria-selected="${st.sc==='fav'}"><b>★</b>Starred</button>`];
   $('tabs').innerHTML=t.join('');
 }
@@ -371,8 +408,9 @@ function items(){
   return ALL.filter(x=>x.sc===st.sc);
 }
 function render(){
-  document.body.classList.toggle('lv',st.sc==='learn');document.body.classList.toggle('pvv',st.sc==='pat');
+  document.body.classList.toggle('lv',st.sc==='learn');document.body.classList.toggle('pvv',st.sc==='pat');document.body.classList.toggle('fvv',st.sc==='fc');
   if(st.sc==='pat'){pats();return}
+  if(st.sc==='fc'){if(!FC.on)fcSetup();return}
   if(st.sc==='learn'){$('bSlow').setAttribute('aria-pressed',st.slow);return}
   const q=$('q').value.trim(),list=items(),sc=S.find(s=>s.id===st.sc);
   $('sTitle').textContent=q?'Search results':st.sc==='fav'?'Starred':sc.name;
@@ -488,6 +526,74 @@ document.querySelector('.vsw').addEventListener('click',e=>{const b=e.target.clo
   st.voice=b.dataset.v;save();vsw();au.pause();ctok++;pOn=false;setBtn(false);queue=[];loadTracks(true)});
 function vsw(){document.querySelectorAll('.vsw [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.voice))}
 vsw();
+
+const FC={on:false,q:[],i:0,miss:new Set(),flip:false};
+st.fc=Object.assign({deck:'all',dir:'je',len:'20',listen:false},st.fc||{});
+const fcDecks=()=>[['all','All sections',ALL.length],...S.map(s=>[s.id,s.name,s.p.length]),...(fav.length?[['fav','Starred',fav.length]]:[])];
+function fcSetup(){FC.on=false;const f=st.fc;
+  const opt=(k,v,l,sm)=>`<button data-fk="${k}" data-fv="${esc(v)}" aria-pressed="${String(f[k])===String(v)}">${esc(l)}${sm!=null?`<small>${esc(sm)}</small>`:''}</button>`;
+  $('fc').innerHTML=`<div class="fset"><h2>Flashcards</h2><p>See or hear a phrase, answer in your head or out loud, then tap the card to check. “Again” brings a card back later in the session.</p>
+  <div class="fgrp"><h3>Deck</h3><div class="fopts">${fcDecks().map(d=>opt('deck',d[0],d[1],d[2])).join('')}</div></div>
+  <div class="fgrp"><h3>Direction</h3><div class="fopts">${opt('dir','je','Japanese → English')}${opt('dir','ej','English → Japanese')}${opt('dir','mix','Mixed')}</div>
+   <p class="fhint">Phrases marked “You’ll hear” are always Japanese → English — you need to recognise them, not say them.</p></div>
+  <div class="fgrp"><h3>Cards</h3><div class="fopts">${opt('len','10','10')}${opt('len','20','20')}${opt('len','all','All')}</div></div>
+  <div class="fgrp"><h3>Options</h3><div class="fopts"><button data-fl="1" aria-pressed="${f.listen}">Listening only</button></div>
+   <p class="fhint">Listening only hides the Japanese text on Japanese → English cards, so you go by sound alone.</p></div>
+  <button class="fgo" data-fgo="1">Start</button></div>`;
+}
+function fcStart(ids){
+  let pool=ids?ids.map(i=>byId[i]):st.fc.deck==='all'?ALL.slice():st.fc.deck==='fav'?fav.map(i=>byId[i]).filter(Boolean):ALL.filter(x=>x.sc===st.fc.deck);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  if(!ids&&st.fc.len!=='all')pool=pool.slice(0,+st.fc.len);
+  if(!pool.length)return;
+  FC.q=pool.map(x=>({x,dir:x.h?'je':st.fc.dir==='mix'?(Math.random()<.5?'je':'ej'):st.fc.dir}));
+  FC.i=0;FC.n=FC.q.length;FC.miss=new Set();FC.on=true;fcShow();
+}
+function fcAudio(){const c=FC.q[FC.i];if(c){la.pause();queue=[];clearTimeout(timer);clip(purl(),poff(c.x.id))}}
+const EAR='<div class="fear"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8a5 5 0 010 8M18.5 5.5a8.5 8.5 0 010 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>';
+function fcShow(){
+  if(FC.i>=FC.q.length)return fcDone();
+  const c=FC.q[FC.i],x=c.x,done=Math.min(FC.i,FC.q.length),left=FC.q.length-FC.i;FC.flip=false;
+  const ro=st.ro?`<div class="fro">${esc(x.ro)}</div>`:'';
+  let front;
+  if(c.dir==='je')front=`<div class="fl">${x.h?'You’ll hear — what does it mean?':'What does this mean?'}</div>`+(st.fc.listen?EAR:`<div class="fbig jp">${esc(x.ja)}</div>${ro}`)+`<div class="ftap">Tap the card to check</div>`;
+  else front=`<div class="fl">Say it in Japanese</div><div class="fen">${esc(x.en)}</div><div class="ftap">Say it out loud, then tap to check</div>`;
+  $('fc').innerHTML=`<div class="fprog"><span>Card ${FC.i+1} of ${FC.q.length}${FC.q.length>FC.n?` · ${FC.q.length-FC.n} repeat${FC.q.length-FC.n>1?'s':''}`:''}</span><button data-fend="1">End session</button></div>
+   <div class="fpb"><i style="width:${done/FC.q.length*100}%"></i></div>
+   <div class="fcard" id="fCard" role="button" tabindex="0" aria-label="Show answer">${front}</div>
+   <div class="fbtns">${c.dir==='je'?'<button data-fplay="1">▶ Play again</button>':''}<button class="ok" data-fflip="1">Show answer</button></div>`;
+  if(c.dir==='je')fcAudio();
+}
+function fcFlip(){if(FC.flip||!FC.on)return;FC.flip=true;const c=FC.q[FC.i],x=c.x;
+  const ro=st.ro?`<div class="fro">${esc(x.ro)}</div>`:'';
+  const chips=(BD[x.id]||[]).length>1?bdHtml(x.id).replace('class="bd"','class="bd fbd"'):'';
+  const tip=x.tip?`<div class="ftip">${esc(x.tip)}</div>`:'';
+  $('fCard').innerHTML=c.dir==='je'?`<div class="fl">Answer</div><div class="fen">${esc(x.en)}</div><div class="fsm jp">${esc(x.ja)}</div>${ro}${tip}${chips}`
+    :`<div class="fl">Answer</div><div class="fbig jp">${esc(x.ja)}</div>${ro}<div class="ftip">${esc(x.en)}</div>${tip}${chips}`;
+  $('fCard').style.cursor='default';
+  document.querySelector('.fv .fbtns').innerHTML='<button class="ag" data-fgrade="0">Again</button><button data-fplay="1" aria-label="Play">▶</button><button class="ok" data-fgrade="1">Got it</button>';
+  document.querySelector('.fv .fbtns [data-fplay]').style.flex='0 0 56px';
+  if(c.dir==='ej')fcAudio();
+}
+function fcGrade(ok){const c=FC.q[FC.i];if(!ok){FC.miss.add(c.x.id);FC.q.push({x:c.x,dir:c.dir})}FC.i++;fcShow()}
+function fcDone(){FC.on=false;const m=[...FC.miss];
+  $('fc').innerHTML=`<div class="fdone"><h2>${m.length?'Session done':'Perfect session'}</h2>
+   <p>${FC.n} card${FC.n>1?'s':''}${m.length?` · ${m.length} needed another go`:' · all right first time'}</p>
+   <div class="fbtns">${m.length?`<button class="ok" data-fmiss="1">Practise the ${m.length} I missed</button>`:''}<button class="${m.length?'':'ok'}" data-fgo="1">New session, same settings</button><button data-fset="1">Change deck or direction</button></div></div>`;
+  FC.last=m;
+}
+document.querySelector('.fv').addEventListener('click',e=>{const t=e.target;
+  const ch=t.closest('[data-w]');if(ch){playWord(ch.dataset.w,ch);return}
+  const o=t.closest('[data-fk]');if(o){st.fc[o.dataset.fk]=o.dataset.fv;save();fcSetup();return}
+  if(t.closest('[data-fl]')){st.fc.listen=!st.fc.listen;save();fcSetup();return}
+  if(t.closest('[data-fgo]')){fcStart();return}
+  if(t.closest('[data-fmiss]')){fcStart(FC.last);return}
+  if(t.closest('[data-fset]')||t.closest('[data-fend]')){au.pause();fcSetup();return}
+  if(t.closest('[data-fplay]')){fcAudio();return}
+  if(t.closest('[data-fflip]')||t.closest('#fCard')){fcFlip();return}
+  const g=t.closest('[data-fgrade]');if(g){fcGrade(g.dataset.fgrade==='1')}
+});
+document.querySelector('.fv').addEventListener('keydown',e=>{if(e.target.id==='fCard'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fcFlip()}});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;st.sc=b.dataset.sc;$('q').value='';save();tabs();render();b.scrollIntoView({inline:'nearest',block:'nearest'})});
 $('tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const b=[...$('tabs').children],i=b.findIndex(x=>x.dataset.sc===st.sc),n=b[(i+(e.key==='ArrowRight'?1:b.length-1))%b.length];n.click();n.focus()});
 $('list').addEventListener('click',e=>{
@@ -502,7 +608,7 @@ $('bAll').onclick=()=>{stopAll();const l=items();if(!l.length)return;queue=l.sli
 $('bSlow').onclick=()=>{st.slow=!st.slow;save();render()};
 $('bRo').onclick=()=>{st.ro=!st.ro;save();render()};
 $('q').addEventListener('input',render);
-if(!S.some(s=>s.id===st.sc)&&st.sc!=='fav'&&st.sc!=='learn'&&st.sc!=='pat')st.sc='basics';
+if(!S.some(s=>s.id===st.sc)&&st.sc!=='fav'&&st.sc!=='learn'&&st.sc!=='pat'&&st.sc!=='fc')st.sc='basics';
 tabs();show(ALL.find(x=>x.sc===st.sc)||ALL[0]);render();
 }
 </script>
