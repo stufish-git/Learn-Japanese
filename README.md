@@ -1,6 +1,6 @@
 # Japanese travel phrases
 
-An installable web app (PWA) for learning essential Japanese travel phrases: bar, restaurant, hotel, getting around, shopping and emergencies.
+An installable web app (PWA) for learning essential Japanese travel phrases: numbers, bar, restaurant, hotel, getting around, shopping, convenience store and emergencies.
 
 - Tap a phrase to hear it, with Japanese, romaji and English subtitles; Slow mode for a slower recording.
 - 語 on each phrase shows it word by word; tap a word to hear it alone.
@@ -16,9 +16,9 @@ Open the GitHub Pages address in Safari → Share → Add to Home Screen. Open t
 - `index.html` — the whole app (HTML, CSS, JS in one file)
 - `sw.js` — service worker: caches the app and audio for offline use
 - `manifest.webmanifest`, `icon-*.png` — install name and icons
-- `audio/`, `audio-m/` — phrase recordings (normal and `-s` slow), woman and man
-- `words.mp3`, `words-m.mp3` — every single word in one file; offsets are in `index.html`
+- `phrases.mp3`, `phrases-s.mp3` (woman) and `phrases-m.mp3`, `phrases-m-s.mp3` (man) — every phrase in one file per voice and speed
+- `words.mp3`, `words-m.mp3` — every single word in one file; start/length offsets for both are in `index.html` (`OFF`)
 - `learn/`, `learn-m/` — hands-free session tracks and `tracks.json` subtitle timings
 
 Audio generated with the Kokoro-82M text-to-speech model (voices jf_alpha, jm_kumo, bf_emma, bm_george).
-When changing `index.html` or audio, bump `CORE` in `sw.js` (e.g. `jp-core-v2`) so installed copies update.
+When changing `index.html` or audio, bump `CORE` in `sw.js` (e.g. `jp-core-v3`) so installed copies update; if audio changed, bump `MEDIA` too (and the matching name in `index.html`) so saved offline audio is refreshed.

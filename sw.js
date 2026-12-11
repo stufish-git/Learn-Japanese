@@ -1,6 +1,6 @@
 // Service worker: keeps the app and its audio on the phone so it works offline.
-const CORE = 'jp-core-v1';      // the app itself: page, icons, track lists, word audio
-const MEDIA = 'jp-media';       // phrase and session audio (filled on use or by "Save for offline")
+const CORE = 'jp-core-v2';      // the app itself: page, icons, track lists, word audio
+const MEDIA = 'jp-media-v2';       // phrase and session audio (filled on use or by "Save for offline")
 const CORE_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'apple-touch-icon.png', 'learn/tracks.json', 'learn-m/tracks.json'];
 
@@ -8,7 +8,7 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CORE).then(c => c.addAll(CORE_FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('jp-core') && k !== CORE).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('jp-') && k !== CORE && k !== MEDIA).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
