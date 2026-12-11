@@ -226,6 +226,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .fbtns button{flex:1;min-height:52px;border-radius:14px;font-size:16px;font-weight:700;border:1px solid var(--line);background:var(--card)}
 .fbtns .ok{background:var(--ai);border-color:var(--ai);color:#fff}
 .fbtns .ag{border-color:var(--red);color:var(--red);background:var(--bg)}
+.fplays{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.fplays button{border:1px solid #2c3963;background:#141c35;color:#fff;border-radius:999px;padding:0 16px;min-height:44px;font-size:15px}
 .fdone{text-align:center;padding:30px 10px}.fdone h2{font-size:28px;margin:0 0 6px}.fdone p{color:var(--soft);margin:0 0 18px}
 .fdone .fbtns{flex-direction:column;max-width:360px;margin:0 auto}
 </style>
@@ -528,7 +530,7 @@ function vsw(){document.querySelectorAll('.vsw [data-v]').forEach(b=>b.setAttrib
 vsw();
 
 const FC={on:false,q:[],i:0,miss:new Set(),flip:false};
-st.fc=Object.assign({deck:'all',dir:'je',len:'20',listen:false},st.fc||{});
+st.fc=Object.assign({deck:'all',dir:'je',len:'20',listen:false,speed:'n'},st.fc||{});
 const fcDecks=()=>[['all','All sections',ALL.length],...S.map(s=>[s.id,s.name,s.p.length]),...(fav.length?[['fav','Starred',fav.length]]:[])];
 function fcSetup(){FC.on=false;const f=st.fc;
   const opt=(k,v,l,sm)=>`<button data-fk="${k}" data-fv="${esc(v)}" aria-pressed="${String(f[k])===String(v)}">${esc(l)}${sm!=null?`<small>${esc(sm)}</small>`:''}</button>`;
@@ -536,6 +538,8 @@ function fcSetup(){FC.on=false;const f=st.fc;
   <div class="fgrp"><h3>Deck</h3><div class="fopts">${fcDecks().map(d=>opt('deck',d[0],d[1],d[2])).join('')}</div></div>
   <div class="fgrp"><h3>Direction</h3><div class="fopts">${opt('dir','je','Japanese → English')}${opt('dir','ej','English → Japanese')}${opt('dir','mix','Mixed')}</div>
    <p class="fhint">Phrases marked “You’ll hear” are always Japanese → English — you need to recognise them, not say them.</p></div>
+  <div class="fgrp"><h3>Audio</h3><div class="fopts">${opt('speed','n','Normal')}${opt('speed','s','Slow')}${opt('speed','b','Both')}</div>
+   <p class="fhint">Both plays the normal recording, then the slow one. You can play either on any card.</p></div>
   <div class="fgrp"><h3>Cards</h3><div class="fopts">${opt('len','10','10')}${opt('len','20','20')}${opt('len','all','All')}</div></div>
   <div class="fgrp"><h3>Options</h3><div class="fopts"><button data-fl="1" aria-pressed="${f.listen}">Listening only</button></div>
    <p class="fhint">Listening only hides the Japanese text on Japanese → English cards, so you go by sound alone.</p></div>
@@ -549,33 +553,37 @@ function fcStart(ids){
   FC.q=pool.map(x=>({x,dir:x.h?'je':st.fc.dir==='mix'?(Math.random()<.5?'je':'ej'):st.fc.dir}));
   FC.i=0;FC.n=FC.q.length;FC.miss=new Set();FC.on=true;fcShow();
 }
-function fcAudio(){const c=FC.q[FC.i];if(c){la.pause();queue=[];clearTimeout(timer);clip(purl(),poff(c.x.id))}}
+let fcTok=0;
+function fcAudio(mode){const c=FC.q[FC.i];if(!c)return;la.pause();queue=[];clearTimeout(timer);const tok=++fcTok,id=c.x.id,v=st.voice,vp=VP();
+  const one=(slow,then)=>clip('phrases'+vp+(slow?'-s':'')+'.mp3',OFF[slow?'s':'p'][v][id],null,err=>{if(!err&&then&&tok===fcTok)setTimeout(()=>{if(tok===fcTok)then()},700)});
+  mode=mode||st.fc.speed;if(mode==='b')one(false,()=>one(true));else one(mode==='s');
+}
+const PLAYS='<div class="fplays"><button data-fplay="n">▶ Normal</button><button data-fplay="s">▶ Slow</button></div>';
 const EAR='<div class="fear"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8a5 5 0 010 8M18.5 5.5a8.5 8.5 0 010 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>';
 function fcShow(){
   if(FC.i>=FC.q.length)return fcDone();
   const c=FC.q[FC.i],x=c.x,done=Math.min(FC.i,FC.q.length),left=FC.q.length-FC.i;FC.flip=false;
   const ro=st.ro?`<div class="fro">${esc(x.ro)}</div>`:'';
   let front;
-  if(c.dir==='je')front=`<div class="fl">${x.h?'You’ll hear — what does it mean?':'What does this mean?'}</div>`+(st.fc.listen?EAR:`<div class="fbig jp">${esc(x.ja)}</div>${ro}`)+`<div class="ftap">Tap the card to check</div>`;
+  if(c.dir==='je')front=`<div class="fl">${x.h?'You’ll hear — what does it mean?':'What does this mean?'}</div>`+(st.fc.listen?EAR:`<div class="fbig jp">${esc(x.ja)}</div>${ro}`)+PLAYS+`<div class="ftap">Tap the card to check</div>`;
   else front=`<div class="fl">Say it in Japanese</div><div class="fen">${esc(x.en)}</div><div class="ftap">Say it out loud, then tap to check</div>`;
   $('fc').innerHTML=`<div class="fprog"><span>Card ${FC.i+1} of ${FC.q.length}${FC.q.length>FC.n?` · ${FC.q.length-FC.n} repeat${FC.q.length-FC.n>1?'s':''}`:''}</span><button data-fend="1">End session</button></div>
    <div class="fpb"><i style="width:${done/FC.q.length*100}%"></i></div>
    <div class="fcard" id="fCard" role="button" tabindex="0" aria-label="Show answer">${front}</div>
-   <div class="fbtns">${c.dir==='je'?'<button data-fplay="1">▶ Play again</button>':''}<button class="ok" data-fflip="1">Show answer</button></div>`;
+   <div class="fbtns"><button class="ok" data-fflip="1">Show answer</button></div>`;
   if(c.dir==='je')fcAudio();
 }
 function fcFlip(){if(FC.flip||!FC.on)return;FC.flip=true;const c=FC.q[FC.i],x=c.x;
   const ro=st.ro?`<div class="fro">${esc(x.ro)}</div>`:'';
   const chips=(BD[x.id]||[]).length>1?bdHtml(x.id).replace('class="bd"','class="bd fbd"'):'';
   const tip=x.tip?`<div class="ftip">${esc(x.tip)}</div>`:'';
-  $('fCard').innerHTML=c.dir==='je'?`<div class="fl">Answer</div><div class="fen">${esc(x.en)}</div><div class="fsm jp">${esc(x.ja)}</div>${ro}${tip}${chips}`
-    :`<div class="fl">Answer</div><div class="fbig jp">${esc(x.ja)}</div>${ro}<div class="ftip">${esc(x.en)}</div>${tip}${chips}`;
+  $('fCard').innerHTML=c.dir==='je'?`<div class="fl">Answer</div><div class="fen">${esc(x.en)}</div><div class="fsm jp">${esc(x.ja)}</div>${ro}${tip}${chips}${PLAYS}`
+    :`<div class="fl">Answer</div><div class="fbig jp">${esc(x.ja)}</div>${ro}<div class="ftip">${esc(x.en)}</div>${tip}${chips}${PLAYS}`;
   $('fCard').style.cursor='default';
-  document.querySelector('.fv .fbtns').innerHTML='<button class="ag" data-fgrade="0">Again</button><button data-fplay="1" aria-label="Play">▶</button><button class="ok" data-fgrade="1">Got it</button>';
-  document.querySelector('.fv .fbtns [data-fplay]').style.flex='0 0 56px';
+  document.querySelector('.fv .fbtns').innerHTML='<button class="ag" data-fgrade="0">Again</button><button class="ok" data-fgrade="1">Got it</button>';
   if(c.dir==='ej')fcAudio();
 }
-function fcGrade(ok){const c=FC.q[FC.i];if(!ok){FC.miss.add(c.x.id);FC.q.push({x:c.x,dir:c.dir})}FC.i++;fcShow()}
+function fcGrade(ok){fcTok++;const c=FC.q[FC.i];if(!ok){FC.miss.add(c.x.id);FC.q.push({x:c.x,dir:c.dir})}FC.i++;fcShow()}
 function fcDone(){FC.on=false;const m=[...FC.miss];
   $('fc').innerHTML=`<div class="fdone"><h2>${m.length?'Session done':'Perfect session'}</h2>
    <p>${FC.n} card${FC.n>1?'s':''}${m.length?` · ${m.length} needed another go`:' · all right first time'}</p>
@@ -588,8 +596,8 @@ document.querySelector('.fv').addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-fl]')){st.fc.listen=!st.fc.listen;save();fcSetup();return}
   if(t.closest('[data-fgo]')){fcStart();return}
   if(t.closest('[data-fmiss]')){fcStart(FC.last);return}
-  if(t.closest('[data-fset]')||t.closest('[data-fend]')){au.pause();fcSetup();return}
-  if(t.closest('[data-fplay]')){fcAudio();return}
+  if(t.closest('[data-fset]')||t.closest('[data-fend]')){fcTok++;stopAll();fcSetup();return}
+  const pl=t.closest('[data-fplay]');if(pl){fcAudio(pl.dataset.fplay);return}
   if(t.closest('[data-fflip]')||t.closest('#fCard')){fcFlip();return}
   const g=t.closest('[data-fgrade]');if(g){fcGrade(g.dataset.fgrade==='1')}
 });
