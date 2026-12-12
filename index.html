@@ -694,8 +694,8 @@ function lsync(){
 function lload(t,at){lt=t;lastCue=null;la.src=av('learn'+VP()+'/'+t.id+'.mp3');$('lTrack').textContent=(wk==='workout'?'Workout · ':wk==='explained'?'Explained · ':'')+t.name;
   if(at){const f=()=>{try{la.currentTime=at}catch(e){}la.removeEventListener('loadedmetadata',f)};la.addEventListener('loadedmetadata',f)}
   ltracks();}
-function lplay(){au.pause();ctok++;pOn=false;clearTimeout(wt);if(au.onended)setBtn(false);queue=[];const p=la.play();if(p&&p.catch)p.catch(()=>{$('lStg').textContent='Tap play to start'})}
-la.onplay=la.onpause=()=>{$('lIco').innerHTML=la.paused?'<path d="M8 5l16 9-16 9z" fill="currentColor"/>':'<path d="M7 5h5v18H7zM16 5h5v18h-5z" fill="currentColor"/>';$('lPlay').setAttribute('aria-label',la.paused?'Play':'Pause')};
+function lplay(){au.pause();ctok++;pOn=false;clearTimeout(wt);if(au.onended)setBtn(false);queue=[];const p=la.play();if(p&&p.catch)p.catch(()=>{const t=la.currentTime;setTimeout(()=>{if(!la.paused)return;try{la.currentTime=t}catch(e){}const q=la.play();if(q&&q.catch)q.catch(()=>{$('lStg').textContent='Tap play to start'})},250)})}
+la.onplay=la.onpause=()=>{if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=la.paused?'paused':'playing'}catch(e){}$('lIco').innerHTML=la.paused?'<path d="M8 5l16 9-16 9z" fill="currentColor"/>':'<path d="M7 5h5v18H7zM16 5h5v18h-5z" fill="currentColor"/>';$('lPlay').setAttribute('aria-label',la.paused?'Play':'Pause')};
 la.ontimeupdate=lsync;
 la.onended=()=>{if(!wk){$('lStg').textContent='Finished';return}const m=TR.filter(t=>t.group===(wk==='explained'?'explained':'mix')),i=m.findIndex(t=>t.id===lt.id);if(wk==='explained'&&i===m.length-1){wk=false;$('lStg').textContent='Finished';ltracks();return}lload(m[(i+1)%m.length]);lplay()};
 la.onerror=()=>{$('lStg').textContent='Couldn’t load this session — check your connection'};
@@ -708,7 +708,8 @@ $('trk').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const id=
   if(id==='workout'){wk='workout';const m=TR.filter(t=>t.group==='mix');lload(m[Math.floor(Math.random()*m.length)])}else if(id==='explained'){wk='explained';lload(TR.find(t=>t.group==='explained'))}else{wk=false;lload(TR.find(t=>t.id===id))}
   lplay();window.scrollTo({top:0,behavior:'smooth'})};
 if('mediaSession' in navigator){const ms=navigator.mediaSession,on=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
-  on('play',()=>lplay());on('pause',()=>la.pause());on('nexttrack',()=>jump(1));on('previoustrack',()=>jump(-1));
+  /* earphone buttons: Chrome can send 'pause' again while already paused, so a pause press on a paused session resumes */
+  on('play',()=>{if(la.paused)lplay()});on('pause',()=>{if(la.paused)lplay();else la.pause()});on('nexttrack',()=>jump(1));on('previoustrack',()=>jump(-1));
   on('seekforward',()=>jump(1));on('seekbackward',()=>jump(-1))}
 function loadTracks(fresh){
   la.pause();
