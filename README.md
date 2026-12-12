@@ -2,7 +2,7 @@
 
 An installable web app (PWA) for learning essential Japanese travel phrases: numbers, bar, restaurant, hotel, getting around, shopping, convenience store and emergencies.
 
-- Course: 17 short lessons (all unlocked), each with an intro, a culture note, new words, the phrases, a listening check, a build-the-sentence puzzle, a speaking turn and, where there is one, a dialogue.
+- Course: 17 short lessons (all unlocked), each with an intro, a culture note, a preview of the lesson's dialogue, new words, the phrases, a listening check, a build-the-sentence puzzle, a speaking turn, and the same dialogue again as role-play to finish.
 - Daily review: phrases you get wrong in lessons, flashcards and games come back after 1, 3, 7, 14 and 30 days (stored on the phone).
 - Tap a phrase to hear it, with Japanese, romaji and English subtitles; Slow mode for a slower recording.
 - 語 on each phrase shows it word by word; tap a word to hear it alone.
@@ -10,7 +10,7 @@ An installable web app (PWA) for learning essential Japanese travel phrases: num
 - Hands-free: listen-and-repeat sessions (English → Japanese → slow → Japanese → your turn) that keep playing with the screen locked. Workout mixes, explained tracks and per-section tracks.
 - Flashcards for any section, Starred or all sections: Japanese → English, English → Japanese or mixed, with a listening-only option and Got it / Again.
 - Games for any section: Word rain (tap the Japanese before the English meaning lands), Listen & pick, and Build the sentence. Best scores are kept on the phone.
-- Dialogues: 8 short conversations (bar, restaurant, hotel, taxi, shopping, convenience store, pharmacy, small talk) as chat bubbles, with Listen, Play & Repeat and Role-play modes, three speeds and swappable voices.
+- Dialogues: 17 short conversations, one for every lesson as chat bubbles, with Listen, Play & Repeat and Role-play modes, three speeds and swappable voices.
 - Price listening: hear a price in Japanese and type it on a keypad (also a step in the Prices & paying lesson).
 - Say it and Record (installed app only): Say it uses speech recognition to show whether you were understood (it can't judge pronunciation). Record (tap to start, tap to stop) plays the native recording then yours so you can hear the difference. They are separate because most phones let only one thing use the microphone at a time. Needs microphone permission; recognition needs internet (Chrome on Android sends the audio to Google). Your recordings stay on the phone and are not saved.
 - Woman or man voice.
