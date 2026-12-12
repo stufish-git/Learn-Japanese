@@ -12,7 +12,7 @@ An installable web app (PWA) for learning essential Japanese travel phrases: num
 - Games for any section: Word rain (tap the Japanese before the English meaning lands), Listen & pick, and Build the sentence. Best scores are kept on the phone.
 - Dialogues: 8 short conversations (bar, restaurant, hotel, taxi, shopping, convenience store, pharmacy, small talk) as chat bubbles, with Listen, Play & Repeat and Role-play modes, three speeds and swappable voices.
 - Price listening: hear a price in Japanese and type it on a keypad (also a step in the Prices & paying lesson).
-- Speaking check: tap Say it and your phone's speech recognition compares what it heard with the phrase (installed app only — needs microphone permission and an internet connection; Chrome on Android sends the audio to Google for recognition).
+- Say it (installed app only): records you and plays the native recording then yours (Compare), so you can hear the difference. Speech recognition also shows whether you were understood — it can't judge pronunciation. Needs microphone permission; recognition needs internet (Chrome on Android sends the audio to Google). Your recordings stay on the phone and are not saved.
 - Woman or man voice.
 - "Save for offline" keeps every recording for the chosen voice on the phone.
 

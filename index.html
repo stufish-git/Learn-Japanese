@@ -352,6 +352,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .vrd small{display:block;font-weight:400;font-size:14px;margin-top:2px}
 .vrd.great{background:#1f8a4c;color:#fff}.vrd.close{background:var(--gold);color:#1b1b1b}.vrd.notyet{background:var(--red);color:#fff}
 .mic{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.cmp{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.cmp button{border:1px solid #2c3963;background:#141c35;color:#fff;border-radius:999px;padding:0 14px;min-height:44px;font-size:15px}
+.mnote{font-size:13px;color:#c9d1ea;margin-top:10px;line-height:1.45;text-align:left;background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px}
+.mnote button{border:0;background:none;color:#fff;text-decoration:underline;font-size:13px;min-height:32px;padding:0 4px}
 .mic.on{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
 </style>
 
@@ -712,10 +716,10 @@ function fcFlip(){if(FC.flip||!FC.on)return;FC.flip=true;const c=FC.q[FC.i],x=c.
   const chips=(BD[x.id]||[]).length>1?bdHtml(x.id).replace('class="bd"','class="bd fbd"'):'';
   const tip=x.tip?`<div class="ftip">${esc(x.tip)}</div>`:'';
   $('fCard').innerHTML=c.dir==='je'?`<div class="fl">Answer</div><div class="fen">${esc(x.en)}</div><div class="fsm jp">${esc(x.ja)}</div>${ro}${tip}${chips}${PLAYS}`
-    :`<div class="fl">Answer</div><div class="fbig jp">${esc(x.ja)}</div>${ro}<div class="ftip">${esc(x.en)}</div>${verdictHtml(FC.heard)}${tip}${chips}${PLAYS}`;
+    :`<div class="fl">Answer</div><div class="fbig jp">${esc(x.ja)}</div>${ro}<div class="ftip">${esc(x.en)}</div>${checkHtml(FC.heard)}${tip}${chips}${PLAYS}`;
   $('fCard').style.cursor='default';
   document.querySelector('.fv .fbtns').innerHTML='<button class="ag" data-fgrade="0">Again</button><button class="ok" data-fgrade="1">Got it</button>';
-  if(c.dir==='ej')fcAudio();
+  if(c.dir==='ej'&&!(FC.heard&&FC.heard.url))fcAudio();
 }
 function fcGrade(ok){fcTok++;{const c=FC.q[FC.i];if(c){if(ok){if(!FC.miss.has(c.x.id))srsRight(c.x.id)}else srsWrong(c.x.id)}}const c=FC.q[FC.i];if(!ok){FC.miss.add(c.x.id);FC.q.push({x:c.x,dir:c.dir})}FC.i++;fcShow()}
 function fcDone(){FC.on=false;const m=[...FC.miss];
@@ -731,7 +735,7 @@ document.querySelector('.fv').addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-fgo]')){fcStart();return}
   if(t.closest('[data-fmiss]')){fcStart(FC.last);return}
   if(t.closest('[data-fset]')||t.closest('[data-fend]')){fcTok++;stopAll();fcSetup();return}
-  const fm=t.closest('[data-fmic]');if(fm){const c=FC.q[FC.i];listenFor(c.x.id,fm,v=>{FC.heard=v;fcFlip()});return}
+  const fm=t.closest('[data-fmic]');if(fm){const c=FC.q[FC.i];listenFor(c.x.id,fm,v=>{FC.heard=v;fcFlip();if(v.url)playCompare('both')});return}
   const pl=t.closest('[data-fplay]');if(pl){fcAudio(pl.dataset.fplay);return}
   if(t.closest('[data-fflip]')||t.closest('#fCard')){fcFlip();return}
   const g=t.closest('[data-fgrade]');if(g){fcGrade(g.dataset.fgrade==='1')}
@@ -959,7 +963,7 @@ function lDraw(){const s=CS.steps[CS.si],L=CS.L;let body='',btns='';
      <div class="tiles">${CS.pool.map((k,p)=>tileHtml({ja:ch[k][0],ro:ch[k][1]},`data-lb="${p}"`)).join('')}</div>`;
     btns=CS.done?`<button class="ok" data-lk="1">${CS.k+1<CS.build.length?'Next':'Continue'}</button>`:CS.tries?'<button data-lshow="1">Show answer</button>':''}
   else if(s==='speak'){const q=byId[CS.speak[CS.k]];
-    body=`<p class="fhint" style="margin:0 0 10px">${CS.k+1} of ${CS.speak.length} — say it in Japanese, then check.</p><div class="fcard" style="cursor:default">${CS.done?`<div class="fl">Answer</div><div class="fbig jp">${esc(q.ja)}</div>${st.ro?`<div class="fro">${esc(q.ro)}</div>`:''}<div class="ftip">${esc(q.en)}</div>${verdictHtml(CS.heard)}`:`<div class="fl">Say it in Japanese</div><div class="fen">${esc(q.en)}</div>`}</div>`;
+    body=`<p class="fhint" style="margin:0 0 10px">${CS.k+1} of ${CS.speak.length} — say it in Japanese, then check.</p><div class="fcard" style="cursor:default">${CS.done?`<div class="fl">Answer</div><div class="fbig jp">${esc(q.ja)}</div>${st.ro?`<div class="fro">${esc(q.ro)}</div>`:''}<div class="ftip">${esc(q.en)}</div>${checkHtml(CS.heard)}`:`<div class="fl">Say it in Japanese</div><div class="fen">${esc(q.en)}</div>`}</div>`;
     btns=CS.done?'<button class="ag" data-lg="0">Again</button><button class="ok" data-lg="1">Got it</button>':micBtn('data-lmic="1"')+'<button class="ok" data-lreveal="1">Show answer</button>'}
   else if(s==='dialogue'){const D=DLG[L.d];body=`<div class="lintro"><p>Put it all together in a real conversation: <b>${esc(D.title)}</b>.</p><p>Try it in Role-play mode — your lines appear in English, and you say them in Japanese before you hear the answer.</p></div>`;
     btns=`<button data-lfin="1">Finish lesson</button><button class="ok" data-ldlg="${L.d}">Open the dialogue</button>`}
@@ -988,7 +992,7 @@ document.querySelector('.cv').addEventListener('click',e=>{const t=e.target;
       lDraw();return}
     if(la2){const k=CS.ans.splice(+la2.dataset.la,1)[0];CS.pool.push(k);CS.msg='';lDraw();return}
     if(t.closest('[data-lshow]')){CS.ans=chs.map((c,j)=>j);CS.pool=[];CS.done=true;CS.total++;CS.msg='Here’s the right order';CS.msgc='ok';sayPhrase(id);lDraw();return}}
-  const lm=t.closest('[data-lmic]');if(lm){const q=byId[CS.speak[CS.k]];listenFor(q.id,lm,v=>{CS.heard=v;CS.done=true;sayPhrase(q.id);lDraw()});return}
+  const lm=t.closest('[data-lmic]');if(lm){const q=byId[CS.speak[CS.k]];listenFor(q.id,lm,v=>{CS.heard=v;CS.done=true;lDraw();v.url?playCompare('both'):sayPhrase(q.id)});return}
   if(t.closest('[data-lreveal]')){CS.heard=null;CS.done=true;sayPhrase(CS.speak[CS.k]);lDraw();return}
   const lg=t.closest('[data-lg]');if(lg){const id=CS.speak[CS.k];CS.total++;if(lg.dataset.lg==='1'){CS.right++;srsRight(id)}else lMiss(id);lK();return}
   if(t.closest('[data-lfin]')){lNextStep();return}
@@ -1016,7 +1020,7 @@ function priceShow(){$('gm').innerHTML=gHead(`Price ${G.i+1} of ${G.qs.length}`,
   (G.P.done?`<div class="gmsg ${G.P.ok?'ok':'bad'}">${G.P.ok?'Correct!':'Not quite — it was '+yen(G.P.p)}</div><div class="gnext"><button class="ok" data-gpn="1">${G.i+1<G.qs.length?'Next price':'See score'}</button></div>`:'')}
 /* ---- speaking check (installed app only; needs the phone's speech recognition) ---- */
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
-let CAN_SPEAK=false;try{CAN_SPEAK=!!SRC&&window.top===window.self}catch(e){}
+let CAN_SPEAK=false;try{CAN_SPEAK=(!!SRC||!!(navigator.mediaDevices&&window.MediaRecorder))&&window.top===window.self}catch(e){}
 const MIC='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 const kana2h=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
 const READ={"basics-0":"こんにちわ","basics-1":"おはよーございます","basics-2":"こんばんわ","basics-3":"ありがとーございます","basics-4":"すみません","basics-5":"はいいーえ","basics-6":"にほんごがわかりません","basics-7":"えーごをはなせますか","basics-8":"もーいちどゆっくりおねがいします","basics-9":"といれわどこですか","basics-10":"いくらですか","basics-11":"でわまた","basics-12":"ちょっとまってください","basics-13":"はいどーぞ","basics-14":"どこからきましたか","basics-15":"いぎりすからきました","basics-16":"みなみあふりかからきました","basics-17":"すこしだけです","bar-0":"いらっしゃいませ","bar-1":"なんめーさまですか","bar-2":"ふたりです","bar-3":"えーごのめにゅーわありますか","bar-4":"なまびーるをください","bar-5":"はいぼーるをください","bar-6":"にほんしゅをひやでおねがいします","bar-7":"おすすめわなんですか","bar-8":"もーいっぱいおねがいします","bar-9":"かんぱい","bar-10":"ちゃーじりょーわありますか","bar-11":"らすとおーだーわなんじですか","bar-12":"おかいけーおねがいします","bar-13":"かーどではらえますか","bar-14":"こちらえどーぞ","bar-15":"かしこまりました","restaurant-0":"ふたりですがあいていますか","restaurant-1":"よやくしています","restaurant-2":"めにゅーをおねがいします","restaurant-3":"ごちゅーもんわおきまりですか","restaurant-4":"これをください","restaurant-5":"おみずをください","restaurant-6":"べじたりあんです","restaurant-7":"ぶたにくがたべられません","restaurant-8":"これにえびやかにわはいっていますか","restaurant-9":"ふぉーくをもらえますか","restaurant-10":"いただきます","restaurant-11":"おいしいです","restaurant-12":"ごちそーさまでした","restaurant-13":"べつべつにはらえますか","hotel-0":"ちぇっくいんをおねがいします","hotel-1":"よやくしています","hotel-2":"ぱすぽーとをはいけんします","hotel-3":"ぱすぽーとです","hotel-4":"ちぇっくあうとわなんじですか","hotel-5":"ちょーしょくわなんじからですか","hotel-6":"わいふぁいのぱすわーどわなんですか","hotel-7":"にもつをあずかってもらえますか","hotel-8":"たおるをもーいちまいもらえますか","hotel-9":"えあこんがうごきません","hotel-10":"かぎをなくしました","hotel-11":"たくしーをよんでもらえますか","hotel-12":"ちぇっくあうとをおねがいします","transport-0":"えきわどこですか","transport-1":"きょーとまでいちまいおねがいします","transport-2":"このでんしゃわしんじゅくにいきますか","transport-3":"なんばんせんですか","transport-4":"とーいですか","transport-5":"みちにまよいました","transport-6":"どちらまで","transport-7":"このじゅーしょまでおねがいします","transport-8":"ここでとめてください","transport-9":"じゅっぷんぐらいです","shopping-0":"みているだけです","shopping-1":"しちゃくしてもいいですか","shopping-2":"もっとおーきいさいずわありますか","shopping-3":"これにします","shopping-4":"めんぜーできますか","shopping-5":"ふくろわごりよーですか","shopping-6":"ふくろはいりません","shopping-7":"ぽいんとかーどわおもちですか","shopping-8":"しょーしょーおまちください","help-0":"たすけて","help-1":"きゅうきゅうしゃをよんでください","help-2":"けーさつをよんでください","help-3":"きぶんがわるいです","help-4":"いちばんちかいやっきょくわどこですか","help-5":"さいふをなくしました","help-6":"こーばんわどこですか","help-7":"どーしましたか","help-8":"あたまがいたいです","konbini-0":"いらっしゃいませ","konbini-1":"れじぶくろわごりよーですか","konbini-2":"ふくろをください","konbini-3":"ふくろわだいじょーぶです","konbini-4":"あたためますか","konbini-5":"はいおねがいします","konbini-6":"いーえだいじょーぶです","konbini-7":"おはしわごりよーですか","konbini-8":"おはしをください","konbini-9":"すいかではらえますか","konbini-10":"ごひゃくえんになります","konbini-11":"れしーとをください","konbini-12":"えーてぃーえむわありますか","konbini-13":"おにぎりわどこですか","konbini-14":"といれをかりてもいいですか","numbers-0":"いち","numbers-1":"に","numbers-2":"さん","numbers-3":"よん","numbers-4":"ご","numbers-5":"ろく","numbers-6":"なな","numbers-7":"はち","numbers-8":"きゅー","numbers-9":"じゅー","numbers-10":"じゅーいち","numbers-11":"にじゅー","numbers-12":"ひゃく","numbers-13":"せん","numbers-14":"いちまん","numbers-15":"さんびゃくえん","numbers-16":"せんごひゃくえん","numbers-17":"ひとつ","numbers-18":"ふたつ","numbers-19":"みっつ","numbers-20":"これをふたつください","numbers-21":"いくつですか","numbers-22":"いまなんじですか","numbers-23":"しちじ","numbers-24":"しちじはん"};
@@ -1024,20 +1028,46 @@ const normJ=s=>kana2h((s||'').normalize('NFKC')).replace(/は/g,'わ').replace(/
 function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 function heardScore(alts,targets,conf){const a=alts[0]||'',hh=normJ(a);let s=0;for(const tg of targets){const t=normJ(tg);if(!t)continue;const v=1-lev(hh,t)/Math.max(hh.length,t.length,1);if(v>s)s=v}return {s,h:a,c:conf}}
 let micRec=null;
-function listenFor(target,btn,cb){if(!CAN_SPEAK)return;if(micRec){try{micRec.abort()}catch(e){}micRec=null}
-  la.pause();au.pause();const r=new SRC();micRec=r;r.lang='ja-JP';r.interimResults=false;r.maxAlternatives=1;let fin=false;
-  const end=res=>{if(fin)return;fin=true;micRec=null;btn&&btn.classList.remove('on');cb(res)};
-  r.onresult=e=>{const res=e.results[0],alts=[...res].map(a=>a.transcript),c=res[0]&&typeof res[0].confidence==='number'?res[0].confidence:0;end(heardScore(alts,byId[target]?[byId[target].ja,READ[target]||'']:[target],c))};
-  r.onerror=e=>end({err:e.error});r.onend=()=>end({err:'no-speech'});
-  btn&&btn.classList.add('on');try{r.start()}catch(e){end({err:'start'})}
+let recA=new Audio(),LASTREC=null;
+async function startRec(){try{if(!navigator.mediaDevices||!window.MediaRecorder)return null;const s=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mr=new MediaRecorder(s),chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const done=new Promise(res=>{mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());res(chunks.length?URL.createObjectURL(new Blob(chunks,{type:mr.mimeType||'audio/webm'})):null)}});
+  mr.start();return {mr,done}}catch(e){return null}}
+async function listenFor(target,btn,cb){if(!CAN_SPEAK)return;
+  if(micRec){try{micRec.stop()}catch(e){}return}
+  la.pause();au.pause();recA.pause();btn&&btn.classList.add('on');
+  const rec=await startRec();
+  let fin=false,r=null;const tgt=byId[target]?[byId[target].ja,READ[target]||'']:[target];
+  const end=async res=>{if(fin)return;fin=true;micRec=null;clearTimeout(cap);btn&&btn.classList.remove('on');let url=null;
+    if(rec){await new Promise(z=>setTimeout(z,250));try{rec.mr.stop()}catch(e){}url=await rec.done}
+    if(LASTREC&&LASTREC.url)URL.revokeObjectURL(LASTREC.url);LASTREC=url?{id:target,url}:null;res.url=url;cb(res)};
+  const cap=setTimeout(()=>{if(r)try{r.stop()}catch(e){}setTimeout(()=>end({err:'no-speech'}),600)},8000);
+  if(SRC){r=new SRC();micRec=r;r.lang='ja-JP';r.interimResults=false;r.maxAlternatives=1;
+    r.onresult=e=>{const res=e.results[0],alts=[...res].map(a=>a.transcript),c=res[0]&&typeof res[0].confidence==='number'?res[0].confidence:0;end(heardScore(alts,tgt,c))};
+    r.onerror=e=>end({err:e.error});r.onend=()=>end({err:'no-speech'});
+    try{r.start()}catch(e){end({err:'start'})}}
+  else{micRec={stop:()=>end({err:'rec-only'})};setTimeout(()=>{if(!fin)end({err:'rec-only'})},4000)}
+}
+function playCompare(which){if(!LASTREC)return;const id=LASTREC.id,o=OFF.p[st.voice][id];la.pause();recA.pause();
+  const mine=()=>{recA.src=LASTREC.url;const p=recA.play();if(p&&p.catch)p.catch(()=>{})};
+  if(which==='mine'||!o)return mine();
+  clip('phrases'+VP()+'.mp3',o,null,()=>{if(which==='both')setTimeout(mine,400)});
 }
 function verdictHtml(v){if(!v)return'';
-  if(v.err)return `<div class="vrd notyet">${v.err==='not-allowed'||v.err==='service-not-allowed'?'Microphone blocked — allow it in your browser settings':v.err==='network'?'Speech check needs an internet connection':'I didn’t catch that — try again'}</div>`;
+  if(v.err==='rec-only')return '';
+  if(v.err)return `<div class="vrd notyet">${v.err==='not-allowed'||v.err==='service-not-allowed'?'Microphone blocked — allow it in your browser settings':v.err==='network'?'Recognition needs an internet connection — you can still compare recordings':'I didn’t catch that — try again'}</div>`;
   const sure=!v.c||v.c>=.75;let c=v.s>=.95&&sure?'great':v.s>=.75?'close':'notyet';
-  return `<div class="vrd ${c}">${c==='great'?'Sounds right!':c==='close'?'Close!':'Not quite yet'}<small>I heard: ${esc(v.h)}${v.c?` · ${Math.round(v.c*100)}% sure`:''}</small></div>`;
+  return `<div class="vrd ${c}">${c==='great'?'Understood':c==='close'?'Partly understood':'Not understood'}<small>I heard: ${esc(v.h)}${v.c?` · ${Math.round(v.c*100)}% sure`:''}</small></div>`;
 }
+let MNOTE=false;try{MNOTE=!!localStorage.getItem('jp-phr-micnote')}catch(e){}
+function checkHtml(v){if(!v)return'';
+  return verdictHtml(v)+(v.url?`<div class="cmp"><button data-cmp="both">▶ Compare</button><button data-cmp="native">▶ Native</button><button data-cmp="mine">▶ Mine</button></div>`:'')+
+   (MNOTE?'':`<div class="mnote"><b>About this check:</b> speech recognition shows whether you were <i>understood</i>, not how natural you sound — it snaps to the nearest real word, so “konichwee” can still come out as こんにちは. Use <b>Compare</b> to hear the native speaker and then yourself. <button data-mnote="1">Got it</button></div>`);
+}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-cmp]');if(c){e.stopPropagation();playCompare(c.dataset.cmp);return}
+  const m=e.target.closest('[data-mnote]');if(m){e.stopPropagation();MNOTE=true;try{localStorage.setItem('jp-phr-micnote','1')}catch(x){}document.querySelectorAll('.mnote').forEach(n=>n.remove())}},true);
 const micBtn=attr=>CAN_SPEAK?`<button class="mic" ${attr}>${MIC} Say it</button>`:'';
-if(CAN_SPEAK){const b=$('bMic');b.hidden=false;b.innerHTML=MIC+' Say it';b.onclick=()=>{if(!cur)return;listenFor(cur.id,b,v=>{$('pNote').innerHTML=verdictHtml(v)})}}
+if(CAN_SPEAK){const b=$('bMic');b.hidden=false;b.innerHTML=MIC+' Say it';b.onclick=()=>{if(!cur)return;listenFor(cur.id,b,v=>{$('pNote').innerHTML=checkHtml(v);if(v.url)playCompare('both')})}}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;st.sc=b.dataset.sc;$('q').value='';save();tabs();render();b.scrollIntoView({inline:'nearest',block:'nearest'})});
 $('tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const b=[...$('tabs').children],i=b.findIndex(x=>x.dataset.sc===st.sc),n=b[(i+(e.key==='ArrowRight'?1:b.length-1))%b.length];n.click();n.focus()});
 $('list').addEventListener('click',e=>{
