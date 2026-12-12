@@ -104,9 +104,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <svg class="torii" viewBox="0 0 46 40" aria-hidden="true"><path d="M2 6c8 3 34 3 42 0l-2 6H4z" fill="#e3432b"/><rect x="7" y="15" width="32" height="4" fill="#e3432b"/><rect x="10" y="10" width="5" height="30" fill="#e3432b"/><rect x="31" y="10" width="5" height="30" fill="#e3432b"/><rect x="21" y="12" width="4" height="7" fill="#e3432b"/></svg>
     </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Scenes"></nav>
-    <div class="chips" id="chips" role="toolbar" aria-label="Phrase sections"></div>
   </div>
 </header>
+<div class="chipbar" id="chipbar"><div class="wrap"><div class="chips" id="chips" role="toolbar" aria-label="Sections"></div></div></div>
 
 <style>
 .stage{padding:16px 0 8px}
@@ -232,7 +232,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .vt .ve{font-size:13px;line-height:1.3}
 .vt .shb{flex:none;margin:4px 2px 0 0;width:40px;height:40px}
 .vt.on{outline:3px solid var(--gold);outline-offset:1px}
-.mini{position:fixed;left:0;right:0;top:0;z-index:60;background:#0b1020;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 0;box-shadow:0 10px 24px -12px rgba(0,0,0,.6);transform:translateY(-110%);transition:transform .2s ease;visibility:hidden}
+.mini{position:fixed;left:0;right:0;top:0;z-index:64;background:#0b1020;color:#fff;padding:10px 16px 0;box-shadow:0 10px 24px -12px rgba(0,0,0,.6);transform:translateY(-110%);transition:transform .2s ease;visibility:hidden}
 .mini.show{transform:none;visibility:visible}
 .mini .row{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
 .mini .tx{flex:1;min-width:0}
@@ -255,7 +255,11 @@ body{padding-bottom:var(--navh)}
 .top .hd{padding-bottom:12px}
 .chips{display:none;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.phv .chips{display:flex}
+.chipbar{position:sticky;top:0;z-index:65;background:var(--ai);padding:0 0 10px;box-shadow:0 8px 16px -14px rgba(0,0,0,.6)}
+.chipbar[hidden]{display:none}
+.chipbar .chips{display:flex;padding:2px 0 0}
+.psw,.gback{display:none!important}
+.fv .fset>h2,.gv .fset>h2,.dv .fset>h2,.cv .fset>h2{display:none}
 .chips button{flex:none;border:0;border-radius:999px;padding:0 14px;min-height:38px;font-size:15px;color:#dfe5f6;background:#26387a}
 .chips button[aria-pressed=true]{background:#fff;color:var(--ai);font-weight:700}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;border-top:1px solid #e3e6ee;display:flex;padding:4px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px -12px rgba(0,0,0,.4)}
@@ -704,11 +708,12 @@ function items(){
 }
 function render(){
   try{if(window.miniVis)setTimeout(miniVis,0)}catch(e){}
-  document.body.classList.toggle('lv',st.sc==='learn');document.body.classList.toggle('pvv',st.sc==='pat');document.body.classList.toggle('fvv',st.sc==='fc');document.body.classList.toggle('gvv',st.sc==='game');document.body.classList.toggle('dvv',st.sc==='dlg');document.body.classList.toggle('cvv',st.sc==='course');if(st.sc!=='dlg'&&DS.on)dStop();if(st.sc!=='game'&&G.on)gStop();
+  document.body.classList.toggle('lv',st.sc==='learn');document.body.classList.toggle('pvv',st.sc==='pat');document.body.classList.toggle('fvv',st.sc==='fc');document.body.classList.toggle('gvv',st.sc==='game');document.body.classList.toggle('dvv',st.sc==='dlg');document.body.classList.toggle('cvv',st.sc==='course'||st.sc==='rev');if(st.sc!=='dlg'&&DS.on)dStop();if(st.sc!=='game'&&G.on)gStop();
   if(st.sc==='pat'){pats();return}
   if(st.sc==='fc'){if(!FC.on)fcSetup();return}
   if(st.sc==='game'){if(!G.on)gSetup();return}
   if(st.sc==='course'){if(CS.n<0)cHome();return}
+  if(st.sc==='rev'){CS={n:-1};cReview();return}
   if(st.sc==='dlg'){if(DS.i<0)dList();else if(!DS.on)dDraw();return}
   
   if(st.sc==='learn'){spdBtn();return}
@@ -1350,11 +1355,13 @@ const srsCount=()=>Object.keys(SRS).filter(id=>byId[id]).length;
 const srsAll=()=>Object.keys(SRS).filter(id=>byId[id]);
 function srsNext(){const ids=srsAll();if(!ids.length)return null;const d=ids.map(i=>SRS[i].due).sort()[0];const n=ids.filter(i=>SRS[i].due===d).length;
   const days=Math.round((new Date(d+'T00:00')-new Date(ymd(new Date())+'T00:00'))/864e5);return {n,when:days<=1?'tomorrow':`in ${days} days`}}
-function cHome(){CS={n:-1};const due=srsDue(),tot=srsCount(),nd=LESSONS.filter((l,i)=>DONE[i]).length;
+function cReview(){const due=srsDue(),tot=srsCount();
   $('cs').innerHTML=`<div class="rev"><div><b>${due.length?`Today’s review: ${due.length} phrase${due.length>1?'s':''}`:'Daily review'}</b><span>${due.length?'Phrases you missed, coming back at the right time.':tot?(()=>{const nx=srsNext();return `Nothing due today · next review ${nx.when} (${nx.n} phrase${nx.n>1?'s':''})`})():'Phrases you get wrong in lessons, flashcards and games will come back here.'}</span></div>
    <button data-crev="1" ${tot?'':'disabled'}>${due.length||!tot?'Review':'Practise anyway'}</button></div>
-   <button class="gram" data-gram="1"><b>型</b><span><b>Grammar notes</b><small>Sentence patterns and particles — the building blocks</small></span></button>
-   <div class="fset"><h2>Course</h2><p>${LESSONS.length} short lessons from first words to full conversations — do them in order or jump to any one. ${nd?`<b>${nd} of ${LESSONS.length} done.</b>`:''}</p></div>
+   <div class="fset"><p>Phrases you get wrong in lessons, flashcards and games come back here, spaced out over time: the next day, then after 3, 7, 14 and 30 days. Get one right and it comes back later; miss it and it starts again tomorrow.</p></div>`;
+}
+function cHome(){CS={n:-1};const nd=LESSONS.filter((l,i)=>DONE[i]).length;
+  $('cs').innerHTML=`<div class="fset"><p>${LESSONS.length} short lessons from first words to full conversations — do them in order or jump to any one. ${nd?`<b>${nd} of ${LESSONS.length} done.</b>`:''}</p></div>
    <ul class="llist">${LESSONS.map((l,i)=>`<li class="${DONE[i]?'done':''}"><button data-cl="${i}"><span class="num">${DONE[i]?'✓':i+1}</span><span><b>${esc(l.t)}</b><small>${l.p.length} phrases${l.d!=null?' · dialogue':''}${DONE[i]?' · done':''}</small></span></button></li>`).join('')}</ul>`;
 }
 function lOpen(n){const L=LESSONS[n],ph=L.p.filter(id=>byId[id]);
@@ -1574,17 +1581,21 @@ render();
 /* compact player: sticks to the top once the full player scrolls out of view */
 function miniSync(){if(!cur)return;$('mJa').innerHTML=$('pJa').innerHTML;$('mRo').innerHTML=$('pRo').innerHTML;$('mEn').textContent=cur.en}
 let miniOut=false;
-function miniVis(){const p=document.querySelector('.player');const ph=!document.body.classList.contains('lv')&&!document.body.classList.contains('pvv')&&!document.body.classList.contains('fvv')&&!document.body.classList.contains('gvv')&&!document.body.classList.contains('dvv')&&!document.body.classList.contains('cvv');const on=ph&&miniOut&&p&&p.offsetParent!==null&&!!cur;$('mini').classList.toggle('show',on)}
+function miniVis(){const p=document.querySelector('.player');const ph=!document.body.classList.contains('lv')&&!document.body.classList.contains('pvv')&&!document.body.classList.contains('fvv')&&!document.body.classList.contains('gvv')&&!document.body.classList.contains('dvv')&&!document.body.classList.contains('cvv');const on=ph&&miniOut&&p&&p.offsetParent!==null&&!!cur;try{const cb=$('chipbar');$('mini').style.top=(cb&&!cb.hidden?cb.offsetHeight:0)+'px'}catch(e){}$('mini').classList.toggle('show',on)}
 try{new IntersectionObserver(es=>{miniOut=!es[0].isIntersecting;miniVis()},{threshold:0}).observe(document.querySelector('.player'))}catch(e){}
 $('mPlay').onclick=()=>$('bPlay').click();$('mShow').onclick=()=>$('bShow').click();
 
 /* ---- navigation ---- */
 const SECS=S.map(s=>s.id);
-const navOf=sc=>sc==='course'||sc==='pat'?'course':sc==='dlg'?'dlg':sc==='fc'||sc==='game'?'practice':sc==='learn'?'learn':'phrases';
+const navOf=sc=>sc==='course'||sc==='pat'||sc==='rev'?'course':sc==='dlg'?'dlg':sc==='fc'||sc==='game'?'practice':sc==='learn'?'learn':'phrases';
 function navSync(){const n=navOf(st.sc);
   document.querySelectorAll('#bnav [data-nav]').forEach(b=>b.toggleAttribute('aria-current',false)||b.dataset.nav===n&&b.setAttribute('aria-current','page'));
   document.body.classList.toggle('phv',n==='phrases');
-  $('chips').innerHTML=[['fav','☆ Starred'],...S.map(s=>[s.id,s.name])].map(([id,nm])=>`<button data-sec="${id}" aria-pressed="${st.sc===id}">${esc(nm)}</button>`).join('');
+  const T={phrases:'Phrases',course:'Course',dlg:'Dialogues',practice:'Practice',learn:'Hands-free'};const h1=document.querySelector('.hd h1');if(h1&&h1.firstChild)h1.firstChild.textContent=T[n];
+  let due=0;try{due=srsDue().length}catch(e){}
+  const C={phrases:[['fav','☆ Starred'],...S.map(s=>[s.id,s.name])],course:[['course','Lessons'],['rev','Daily review'+(due?` (${due})`:'')],['pat','Grammar notes']],practice:[['fc','Flashcards'],['game','Games']]}[n]||[];
+  $('chips').innerHTML=C.map(([id,nm])=>`<button data-sec="${id}" aria-pressed="${st.sc===id}">${esc(nm)}</button>`).join('');
+  $('chipbar').hidden=!C.length;
   document.querySelectorAll('.psw [data-prac]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.prac===st.sc));
   const on=$('chips').querySelector('[aria-pressed=true]');if(on)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
 function goSc(sc){st.sc=sc;if(SECS.includes(sc)||sc==='fav')st.lastSec=sc;if(sc==='fc'||sc==='game')st.prac=sc;$('q').value='';save();tabs();render();window.scrollTo(0,0)}
