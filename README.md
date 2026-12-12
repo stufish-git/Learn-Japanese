@@ -8,6 +8,7 @@ An installable web app (PWA) for learning essential Japanese travel phrases: num
 - Hands-free: listen-and-repeat sessions (English → Japanese → slow → Japanese → your turn) that keep playing with the screen locked. Workout mixes, explained tracks and per-section tracks.
 - Flashcards for any section, Starred or all sections: Japanese → English, English → Japanese or mixed, with a listening-only option and Got it / Again.
 - Games for any section: Word rain (tap the Japanese before the English meaning lands), Listen & pick, and Build the sentence. Best scores are kept on the phone.
+- Dialogues: 8 short conversations (bar, restaurant, hotel, taxi, shopping, convenience store, pharmacy, small talk) as chat bubbles, with Listen, Play & Repeat and Role-play modes, three speeds and swappable voices.
 - Woman or man voice.
 - "Save for offline" keeps every recording for the chosen voice on the phone.
 
@@ -20,6 +21,7 @@ Open the GitHub Pages address in Safari → Share → Add to Home Screen. Open t
 - `manifest.webmanifest`, `icon-*.png` — install name and icons
 - `phrases.mp3`, `phrases-md.mp3`, `phrases-sp.mp3` (woman) and `phrases-m.mp3`, `phrases-m-md.mp3`, `phrases-m-sp.mp3` (man) — every phrase in one file per voice and speed: normal, medium (0.8×) and spaced (word by word with short gaps, built from the word recordings)
 - `words.mp3`, `words-m.mp3` — every single word in one file; start/length offsets for both are in `index.html` (`OFF`)
+- `dlg.mp3`, `dlg-md.mp3`, `dlg-sp.mp3` (woman) and `dlg-m*.mp3` (man) — every dialogue line in one file per voice and speed; offsets in `index.html` (`DOFF`)
 - `learn/`, `learn-m/` — hands-free session tracks and `tracks.json` subtitle timings
 
 Audio generated with the Kokoro-82M text-to-speech model (voices jf_alpha, jm_kumo, bf_emma, bm_george).
