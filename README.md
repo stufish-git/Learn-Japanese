@@ -37,10 +37,12 @@ When changing `index.html`, bump `CORE` in `sw.js` so installed copies update. W
 
 The app is free, with no ads, account or tracking. The **About** button in the header shows this information in the app.
 
-- **Privacy:** progress, stars, scores and settings stay in the phone's local storage. Record keeps audio on the phone only for playback. Say it uses Chrome's built-in speech recognition, which sends speech to Google.
+- **Privacy:** progress, stars, scores and settings stay in the phone's local storage. Record keeps audio on the phone only for playback. Say it uses the browser's built-in speech recognition: Chrome sends speech to Google, and Safari sends it to Apple.
 - **Voices:** generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad, licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 - **Japanese readings:** prepared with [misaki](https://github.com/hexgrad/misaki) and [pyopenjtalk](https://github.com/r9y9/pyopenjtalk).
 - **Fonts:** Zen Kaku Gothic New and Shippori Mincho B1 ([SIL Open Font License 1.1](https://openfontlicense.org)).
 - Phrases, dialogues, lessons and comic illustrations are original to this app.
+
+**iPhone:** built and tested on Android with Chrome; not tested on iPhone. Say it may not work in the Home Screen version on iOS; Safari should work (with Siri switched on).
 
 Made by a learner, not a teacher. Please report mistakes as [GitHub issues](https://github.com/stufish-git/Learn-Japanese/issues).
