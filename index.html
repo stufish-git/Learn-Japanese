@@ -703,6 +703,7 @@ function items(){
   return ALL.filter(x=>x.sc===st.sc);
 }
 function render(){
+  try{if(window.miniVis)setTimeout(miniVis,0)}catch(e){}
   document.body.classList.toggle('lv',st.sc==='learn');document.body.classList.toggle('pvv',st.sc==='pat');document.body.classList.toggle('fvv',st.sc==='fc');document.body.classList.toggle('gvv',st.sc==='game');document.body.classList.toggle('dvv',st.sc==='dlg');document.body.classList.toggle('cvv',st.sc==='course');if(st.sc!=='dlg'&&DS.on)dStop();if(st.sc!=='game'&&G.on)gStop();
   if(st.sc==='pat'){pats();return}
   if(st.sc==='fc'){if(!FC.on)fcSetup();return}
@@ -1573,7 +1574,7 @@ render();
 /* compact player: sticks to the top once the full player scrolls out of view */
 function miniSync(){if(!cur)return;$('mJa').innerHTML=$('pJa').innerHTML;$('mRo').innerHTML=$('pRo').innerHTML;$('mEn').textContent=cur.en}
 let miniOut=false;
-function miniVis(){const p=document.querySelector('.player');const on=miniOut&&p&&p.offsetParent!==null&&!!cur;$('mini').classList.toggle('show',on)}
+function miniVis(){const p=document.querySelector('.player');const ph=!document.body.classList.contains('lv')&&!document.body.classList.contains('pvv')&&!document.body.classList.contains('fvv')&&!document.body.classList.contains('gvv')&&!document.body.classList.contains('dvv')&&!document.body.classList.contains('cvv');const on=ph&&miniOut&&p&&p.offsetParent!==null&&!!cur;$('mini').classList.toggle('show',on)}
 try{new IntersectionObserver(es=>{miniOut=!es[0].isIntersecting;miniVis()},{threshold:0}).observe(document.querySelector('.player'))}catch(e){}
 $('mPlay').onclick=()=>$('bPlay').click();$('mShow').onclick=()=>$('bShow').click();
 
