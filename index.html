@@ -53,6 +53,27 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
 .tab b{font-family:"Shippori Mincho B1",serif;font-weight:800;margin-right:6px;color:var(--red)}
 </style>
+<div class="about" id="about" hidden role="dialog" aria-modal="true" aria-labelledby="abH"><div class="ab-in">
+  <div class="ab-top"><h2 id="abH">About</h2><button class="ab-x" id="abX" aria-label="Close">✕</button></div>
+  <p>A free Japanese phrasebook and course for travellers. No ads, no account, no tracking.</p>
+  <h3>Please note</h3>
+  <p>Made by a learner, not a teacher. The phrases and audio have been checked carefully, but mistakes are possible. If you spot one, corrections are very welcome: <a href="https://github.com/stufish-git/Learn-Japanese/issues" target="_blank" rel="noopener">report it on GitHub</a>.</p>
+  <h3>Privacy</h3>
+  <ul>
+   <li>Your progress, starred phrases, scores and settings are stored only on your phone.</li>
+   <li><b>Record</b> keeps your recording on your phone just long enough to play it back. It isn’t saved or sent anywhere.</li>
+   <li><b>Say it</b> uses the speech recognition built into Chrome, which sends what you say to Google to turn it into text. Don’t use it if you’re not comfortable with that.</li>
+   <li>The app collects no data about you.</li>
+  </ul>
+  <h3>Credits</h3>
+  <ul>
+   <li>Japanese and English voices generated with <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener">Kokoro-82M</a> by hexgrad, licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a>.</li>
+   <li>Japanese readings prepared with the open-source tools <a href="https://github.com/hexgrad/misaki" target="_blank" rel="noopener">misaki</a> and <a href="https://github.com/r9y9/pyopenjtalk" target="_blank" rel="noopener">pyopenjtalk</a>.</li>
+   <li>Fonts: Zen Kaku Gothic New and Shippori Mincho B1, licensed under the <a href="https://openfontlicense.org" target="_blank" rel="noopener">SIL Open Font License 1.1</a>.</li>
+   <li>Phrases, dialogues, lessons and comic illustrations are original to this app.</li>
+  </ul>
+  <p class="sm">Free to use and share. December 2026.</p>
+</div></div>
 <div class="staff" id="staff" hidden role="dialog" aria-modal="true" aria-label="Show to staff">
   <div class="sh-top"><div class="sh-ask">こちらをご覧ください</div><button class="sh-x" id="shX" aria-label="Close">✕</button></div>
   <div class="sh-main" id="shMain"><p class="sh-ja" id="shJa" lang="ja"></p></div>
@@ -63,7 +84,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div class="wrap">
     <div class="hd">
       <div><h1>Japanese travel phrases<small>Tap a phrase to hear it — English subtitles appear below</small></h1>
-      <div class="vsw" role="group" aria-label="Speaker voice"><span>Voice</span><button data-v="f" aria-pressed="true">Woman</button><button data-v="m" aria-pressed="false">Man</button></div><span class="off" id="off"><button id="offB">Save for offline</button><span id="offS"></span></span></div>
+      <div class="vsw" role="group" aria-label="Speaker voice"><span>Voice</span><button data-v="f" aria-pressed="true">Woman</button><button data-v="m" aria-pressed="false">Man</button></div><button class="abtb" id="bAbout">About</button><span class="off" id="off"><button id="offB">Save for offline</button><span id="offS"></span></span></div>
       <svg class="torii" viewBox="0 0 46 40" aria-hidden="true"><path d="M2 6c8 3 34 3 42 0l-2 6H4z" fill="#e3432b"/><rect x="7" y="15" width="32" height="4" fill="#e3432b"/><rect x="10" y="10" width="5" height="30" fill="#e3432b"/><rect x="31" y="10" width="5" height="30" fill="#e3432b"/><rect x="21" y="12" width="4" height="7" fill="#e3432b"/></svg>
     </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Scenes"></nav>
@@ -169,6 +190,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
 <style>
 .ph{grid-template-columns:minmax(0,1fr) 44px 44px 44px}
+.abtb{border:1px solid #3a4b85;background:none;color:#fff;border-radius:999px;padding:0 14px;min-height:36px;font-size:14px;margin:10px 0 0 8px;vertical-align:top}
+.about{position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.about[hidden]{display:none}
+.ab-in{max-width:640px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}
+.ab-top{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:1}
+.ab-top h2{margin:0;font-size:22px}
+.ab-x{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px}
+.about h3{font-size:17px;margin:22px 0 6px}
+.about p,.about li{font-size:15px;line-height:1.55;color:var(--ink)}
+.about ul{padding-left:20px;margin:6px 0}
+.about a{color:var(--ai)}
+.about .sm{color:var(--soft);font-size:13px}
 .shb{border:0;background:none;width:44px;height:44px;border-radius:50%;color:var(--soft);display:grid;place-items:center}
 .staff{position:fixed;inset:0;z-index:100;background:#fffdf6;color:#14141c;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))}
 .staff[hidden]{display:none}
@@ -1389,6 +1422,15 @@ $('bPlay').onclick=()=>{if(speaking()||queue.length){stopAll();return}play(cur)}
 $('bAll').onclick=()=>{stopAll();const l=items();if(!l.length)return;queue=l.slice(1);play(l[0])};
 $('bSlow').onclick=()=>{st.speed={n:'d',d:'s',s:'n'}[sp()];save();render()};
 $('bRo').onclick=()=>{st.ro=!st.ro;save();render()};
+
+/* About screen */
+let abOpen=false;
+function abShow(){abOpen=true;$('about').hidden=false;document.body.style.overflow='hidden';try{history.pushState({about:1},'')}catch(e){}$('abX').focus()}
+function abHide(){if(!abOpen)return;abOpen=false;$('about').hidden=true;document.body.style.overflow=''}
+$('bAbout').onclick=abShow;
+$('abX').onclick=()=>{if(history.state&&history.state.about){try{history.back();return}catch(e){}}abHide()};
+addEventListener('popstate',()=>{if(abOpen)abHide()});
+document.addEventListener('keydown',e=>{if(abOpen&&e.key==='Escape')$('abX').click()});
 /* Show-staff mode: full-screen card with big Japanese to show to someone */
 const SHW={list:[],i:0,lock:null,open:false};
 function shFit(){const box=$('shMain'),el=$('shJa');let fs=Math.min(innerWidth*.17,innerHeight*.16,150);el.style.fontSize=fs+'px';
