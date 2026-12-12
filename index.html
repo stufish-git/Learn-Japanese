@@ -298,6 +298,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .fcard .fbig{font-size:clamp(26px,7vw,38px);font-weight:800;line-height:1.25;text-wrap:balance}
 .fcard .fen{font-size:clamp(22px,5.6vw,28px);font-weight:700;line-height:1.25;text-wrap:balance}
 .fcard .fro{color:#aeb8d6;font-size:15px}
+.fcard{position:relative}
+.frt{position:absolute;top:10px;right:10px;border:1px solid #2c3963;background:#141c35;color:#c9d1ea;border-radius:999px;font-size:13px;padding:0 12px;min-height:34px}
+.frt[aria-pressed=true]{background:#f2c14e;border-color:#f2c14e;color:#1b1b22}
 .fcard .fsm{font-size:19px;font-family:"Shippori Mincho B1",serif;font-weight:700;margin-top:8px}
 .fcard .ftip{color:#c9d1ea;font-size:14px;margin-top:6px}
 .fcard .ftap{color:#7f8bb0;font-size:13px;margin-top:14px}
@@ -799,7 +802,8 @@ function vsw(){document.querySelectorAll('.vsw [data-v]').forEach(b=>b.setAttrib
 vsw();
 
 const FC={on:false,q:[],i:0,miss:new Set(),flip:false};
-st.fc=Object.assign({deck:'all',dir:'je',len:'20',listen:false,speed:'n'},st.fc||{});
+st.fc=Object.assign({deck:'all',dir:'je',len:'20',listen:false,speed:'n',fro:true},st.fc||{});
+const FRO_BTN=()=>`<button class="frt" data-fro="1" aria-pressed="${st.fc.fro}">Romaji ${st.fc.fro?'on':'off'}</button>`;
 const fcDecks=()=>[['all','All sections',ALL.length],...S.map(s=>[s.id,s.name,s.p.length]),['words','Food & drink words',VALL.length],...(fav.length?[['fav','Starred',fav.length]]:[])];
 function fcSetup(){FC.on=false;const f=st.fc;
   const opt=(k,v,l,sm)=>`<button data-fk="${k}" data-fv="${esc(v)}" aria-pressed="${String(f[k])===String(v)}">${esc(l)}${sm!=null?`<small>${esc(sm)}</small>`:''}</button>`;
@@ -833,9 +837,9 @@ const EAR='<div class="fear"><svg width="34" height="34" viewBox="0 0 24 24"><pa
 function fcShow(){
   if(FC.i>=FC.q.length)return fcDone();
   const c=FC.q[FC.i],x=c.x,done=Math.min(FC.i,FC.q.length),left=FC.q.length-FC.i;FC.flip=false;
-  const ro=st.ro?`<div class="fro sr">${synR(x.ro,SYL.U[x.id])}</div>`:'';
+  const ro=st.fc.fro?`<div class="fro sr">${synR(x.ro,SYL.U[x.id])}</div>`:'';
   let front;
-  if(c.dir==='je')front=`<div class="fl">${x.h?'You’ll hear — what does it mean?':'What does this mean?'}</div>`+(st.fc.listen?EAR:`<div class="fbig jp sj">${synJ(x.ja,SYL.U[x.id])}</div>${ro}`)+plays(x)+`<div class="ftap">Tap the card to check</div>`;
+  if(c.dir==='je')front=`<div class="fl">${x.h?'You’ll hear — what does it mean?':'What does this mean?'}</div>`+(st.fc.listen?EAR:FRO_BTN()+`<div class="fbig jp sj">${synJ(x.ja,SYL.U[x.id])}</div>${ro}`)+plays(x)+`<div class="ftap">Tap the card to check</div>`;
   else front=`<div class="fl">Say it in Japanese</div><div class="fen">${esc(x.en)}</div><div class="ftap">Say it out loud, then tap to check</div>`;
   $('fc').innerHTML=`<div class="fprog"><span>Card ${FC.i+1} of ${FC.q.length}${FC.q.length>FC.n?` · ${FC.q.length-FC.n} repeat${FC.q.length-FC.n>1?'s':''}`:''}</span><button data-fend="1">End session</button></div>
    <div class="fpb"><i style="width:${done/FC.q.length*100}%"></i></div>
@@ -844,7 +848,7 @@ function fcShow(){
   FC.heard=null;if(c.dir==='je')fcAudio();
 }
 function fcFlip(){if(FC.flip||!FC.on)return;FC.flip=true;const c=FC.q[FC.i],x=c.x;
-  const ro=st.ro?`<div class="fro sr">${synR(x.ro,SYL.U[x.id])}</div>`:'';
+  const ro=`<div class="fro sr">${synR(x.ro,SYL.U[x.id])}</div>`;
   const chips=(BD[x.id]||[]).length>1?bdHtml(x.id).replace('class="bd"','class="bd fbd"'):'';
   const tip=x.tip?`<div class="ftip">${esc(x.tip)}</div>`:'';
   $('fCard').innerHTML=c.dir==='je'?`<div class="fl">Answer</div><div class="fen">${esc(x.en)}</div><div class="fsm jp sj">${synJ(x.ja,SYL.U[x.id])}</div>${ro}${tip}${chips}${plays(x)}`
@@ -870,6 +874,7 @@ document.querySelector('.fv').addEventListener('click',e=>{const t=e.target;
   const fm=t.closest('[data-fmic]');if(fm){const c=FC.q[FC.i];listenFor(c.x.id,fm,v=>{FC.heard=v;fcFlip()});return}
   const fr=t.closest('[data-frec]');if(fr){const c=FC.q[FC.i];recordFor(c.x.id,fr,v=>{FC.heard=v;fcFlip();if(v.url)playCompare('both')});return}
   const pl=t.closest('[data-fplay]');if(pl){fcAudio(pl.dataset.fplay);return}
+  if(t.closest('[data-fro]')){st.fc.fro=!st.fc.fro;save();const c=FC.q[FC.i],card=$('fCard'),b=card&&card.querySelector('.frt');if(b){b.outerHTML=FRO_BTN()}const r=card&&card.querySelector('.fro');if(!st.fc.fro){r&&r.remove()}else if(c&&!r){const j=card.querySelector('.fbig');j&&j.insertAdjacentHTML('afterend',`<div class="fro sr">${synR(c.x.ro,SYL.U[c.x.id])}</div>`)}return}
   if(t.closest('[data-fflip]')||t.closest('#fCard')){fcFlip();return}
   const g=t.closest('[data-fgrade]');if(g){fcGrade(g.dataset.fgrade==='1')}
 });
