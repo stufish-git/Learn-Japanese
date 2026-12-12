@@ -30,4 +30,4 @@ Open the GitHub Pages address in Safari → Share → Add to Home Screen. Open t
 - `learn/`, `learn-m/` — hands-free session tracks and `tracks.json` subtitle timings
 
 Audio generated with the Kokoro-82M text-to-speech model (voices jf_alpha, jm_kumo, bf_emma, bm_george).
-When changing `index.html` or audio, bump `CORE` in `sw.js` (e.g. `jp-core-v3`) so installed copies update; if audio changed, bump `MEDIA` too (and the matching name in `index.html`) so saved offline audio is refreshed.
+When changing `index.html`, bump `CORE` in `sw.js` so installed copies update. When any audio changes, also bump `AV` in `index.html` (every audio address carries `?v=AV`, so phones fetch the new file instead of a stale copy) and `MEDIA` in `sw.js` (with the matching name in `index.html`) to clear old saved audio.

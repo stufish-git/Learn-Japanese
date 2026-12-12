@@ -1,6 +1,6 @@
 // Service worker: keeps the app and its audio on the phone so it works offline.
-const CORE = 'jp-core-v14';      // the app itself: page, icons, track lists, word audio
-const MEDIA = 'jp-media-v5';       // phrase and session audio (filled on use or by "Save for offline")
+const CORE = 'jp-core-v15';      // the app itself: page, icons, track lists, word audio
+const MEDIA = 'jp-media-v6';       // phrase and session audio (filled on use or by "Save for offline")
 const CORE_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'apple-touch-icon.png', 'learn/tracks.json', 'learn-m/tracks.json'];
 
@@ -40,11 +40,11 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match('index.html')));
     return;
   }
-  const key = url.pathname;
+  const key = url.pathname + url.search;   // audio addresses carry ?v=N, so a new version is always fetched fresh
   e.respondWith((async () => {
-    const hit = await caches.match(key, {ignoreSearch: true});
+    const hit = await caches.match(key);
     if (hit) return ranged(req, hit);
-    if (url.pathname.endsWith('.mp3')) {   // fetch the whole file once, save it, then answer the range
+    if (url.pathname.endsWith('.mp3') || url.pathname.endsWith('.json')) {   // fetch the whole file once, save it, then answer the range
       try {
         const full = await fetch(key);
         if (full.ok) { (await caches.open(MEDIA)).put(key, full.clone()); return ranged(req, full); }
