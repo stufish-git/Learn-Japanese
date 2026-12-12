@@ -305,6 +305,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .bub .who{font-size:12px;color:#5b6378;margin-bottom:2px}
 .bub .bj{font-family:"Shippori Mincho B1",serif;font-weight:700;font-size:20px;line-height:1.3}
 .bub .br{font-size:14px;color:#5b6378}
+.bub .br span{border-radius:4px;padding:0 2px;margin:0 -2px;transition:background .12s,color .12s}
+.bub .br span.on{background:#f2c14e;color:#1b1b22}
+
 .bub .be{font-size:15px;color:#1b2a55;margin-top:2px}
 .bub .bh{font-size:17px;font-weight:700;color:#1b2a55}
 .bub.on{outline:3px solid var(--gold);outline-offset:2px}
@@ -1094,8 +1097,29 @@ function dBub(L,k){const d=st.dlg,role=d.mode==='role'&&L.w==='y'&&!DS.shown.has
   const bd=DS.open.has(k)?bdHtml2(L.bd):'';
   return `<div class="bub ${L.w}${DS.cur===k||(!DS.on&&DS.cur<0&&DS.ps===k)?' on':''}" data-dl="${k}">${role?'':`<button class="wbx" data-dw="${k}" aria-label="Word by word">語</button>`}<div class="who">${who}</div>`+
    (role?`<div class="bh">${esc(L.en)}</div>${DS.cur===k?'<span class="turn">Your turn — say it in Japanese</span>':''}`
-        :`<div class="bj">${esc(L.ja)}</div>${st.ro?`<div class="br">${esc(L.ro)}</div>`:''}${d.en?`<div class="be">${esc(L.en)}</div>`:''}${DS.cur===k&&DS.turn?'<span class="turn">Your turn — repeat</span>':''}${bd}`)+`</div>`;
+        :`<div class="bj">${esc(L.ja)}</div>${st.ro?`<div class="br">${roHtml(L.ro)}</div>`:''}${d.en?`<div class="be">${esc(L.en)}</div>`:''}${DS.cur===k&&DS.turn?'<span class="turn">Your turn — repeat</span>':''}${bd}`)+`</div>`;
 }
+
+/* karaoke-style romaji highlight in dialogue bubbles: words timed by mora count (Japanese is mora-timed) */
+const roHtml=ro=>ro.split(/\s+/).filter(Boolean).map(w=>`<span>${esc(w)}</span>`).join(' ');
+function mora(w){const s=w.toLowerCase();let m=0;
+  for(let i=0;i<s.length;i++){const c=s[i],nx=s[i+1]||'';
+    if('aeiou'.includes(c))m++;else if('āēīōūâêîôû'.includes(c))m+=2;
+    else if(c==='n'&&!'aeiouyāēīōū'.includes(nx))m++;
+    else if(/[bcdfghjkmprstwz]/.test(c)&&c===nx)m++}
+  if(/[,.!?…]$/.test(s))m+=1.2;return Math.max(1,m)}
+const SPON={"f":{"d1":[0.11,1.21],"d2":[0.17,1.18,1.95],"d8":[0.14,0.94,2.27],"d9":[0.1,1.75],"d11":[0.11,1.03,1.88,2.97,4.2,5.43,6.73,7.58],"d19":[0.14,0.94],"d20":[0.1,1.41,2.16,3.22],"d22":[0.1,1.34,2.15],"d23":[0.11,1.56],"d24":[0.11,1.19],"d26":[0.14,0.94],"d28":[0.11,1.18,2.14],"d29":[0.1,0.97,1.73,2.76],"d30":[0.12,1.77],"d34":[0.14,0.94,2.08,3.1],"d36":[0.1,1.29,2.58],"d39":[0.1,1.81,3.4],"d42":[0.1,1.39,2.24],"d44":[0.15,1.18,1.94,3.27],"d46":[0.11,1.17,2.2],"d50":[0.1,1.26,2.17,3.27,4.07,4.88],"d52":[0.1,1.25,2.07,3.07],"d54":[0.14,0.95,1.87,2.72],"d56":[0.1,1.28,2.1,3.62],"d57":[0.2,1.18,2.1],"d58":[0.1,1.02,1.84,3.1],"d59":[0.1,1.55,2.37],"d61":[0.1,1.41],"d62":[0.1,1.35,2.17,3.19],"d64":[0.14,0.95,1.85],"d66":[0.1,1.56,2.73,3.55,5.19,6.32,7.17,8.67],"d68":[0.1,1.2,2.65],"d69":[0.11,1.04,1.88],"d71":[0.1,1.4,2.25],"d72":[0.11,1.36,2.69,3.54],"d73":[0.1,1.57,2.49,3.33],"d75":[0.11,1.24],"d76":[0.1,1.23,2.15],"d77":[0.1,1.19,2.38],"d79":[0.13,1.67],"d80":[0.11,0.92,2.05],"d81":[0.1,1.67],"d82":[0.1,1.56,2.71,3.63],"d83":[0.1,1.77,2.58],"d86":[0.14,0.95,2.47,3.28],"d87":[0.1,1.6],"d89":[0.16,1.19,1.98,3.26],"d93":[0.1,1.55,2.83,3.65],"d98":[0.11,1.29,2.38,3.38],"d101":[0.1,1.56]},"m":{"d1":[0.13,1.46],"d2":[0.16,1.39,2.1],"d8":[0.1,1.05,2.42],"d9":[0.1,1.71],"d11":[0.1,1.04,1.87,3.09,4.39,5.74,7.05,7.82],"d19":[0.1,1.05],"d20":[0.12,1.29,2.12,3.29],"d22":[0.15,1.46,2.42],"d23":[0.12,1.6],"d24":[0.11,1.34],"d26":[0.1,1.07],"d28":[0.11,1.32,2.31],"d29":[0.11,1.14,1.95,3.2],"d30":[0.14,1.97],"d34":[0.1,1.05,2.29,3.51],"d36":[0.1,1.31,2.65],"d39":[0.1,1.74,3.37],"d42":[0.11,1.47,2.25],"d44":[0.13,1.3,2.13,3.51],"d46":[0.1,1.32,2.5],"d50":[0.12,1.43,2.57,3.68,4.52,5.51],"d52":[0.1,1.37,2.23,3.46],"d54":[0.1,1.05,1.99,2.77],"d56":[0.1,1.49,2.34,3.89],"d57":[0.14,1.36,2.47],"d58":[0.1,1.22,2.19,3.57],"d59":[0.1,1.53,2.49],"d61":[0.11,1.34],"d62":[0.1,1.56,2.45,3.67],"d64":[0.1,1.05,2.09],"d66":[0.14,1.65,3.05,3.9,5.55,6.67,7.45,8.93],"d68":[0.1,1.14,2.61],"d69":[0.1,1.05,1.83],"d71":[0.1,1.4,2.18],"d72":[0.12,1.49,2.9,3.67],"d73":[0.14,1.65,2.6,3.38],"d75":[0.1,1.35],"d76":[0.1,1.34,2.48],"d77":[0.1,1.12,2.45],"d79":[0.15,1.74],"d80":[0.1,1.06,2.3],"d81":[0.1,1.63],"d82":[0.14,1.67,2.91,4.02],"d83":[0.1,1.82,2.77],"d86":[0.1,1.05,2.58,3.48],"d87":[0.11,1.57],"d89":[0.16,1.38,2.22,3.53],"d93":[0.14,1.68,2.87,3.72],"d98":[0.1,1.53,2.71,3.93],"d101":[0.11,1.47]}};
+let hraf=0;
+function hiRo(sel,o,spaced,ons){cancelAnimationFrame(hraf);const tok=ctok,el0=document.querySelector(sel);if(!el0||!el0.children.length)return;
+  const ws=[...el0.children].map(s=>mora(s.textContent)),n=ws.length,sum=ws.reduce((a,b)=>a+b,0),lead=.06,gap=spaced?.45:0;
+  const k=Math.max(.02,(o[1]-lead-.08-gap*(n-1))/sum);let t=lead;let ends=ws.map(m=>{t+=m*k;const e=t;t+=gap;return e+gap/2});
+  if(ons&&ons.length===n)ends=ons.map((s,j)=>j+1<n?ons[j+1]-.05:o[1]+1);
+  const clear=()=>{const el=document.querySelector(sel);if(el)for(const s of el.children)s.classList.remove('on')};
+  const step=()=>{if(tok!==ctok||!pOn){clear();return}const el=document.querySelector(sel);if(el){const x=au.currentTime-o[0];
+      let i=ends.findIndex(e=>x<e);if(x<0)i=-1;if(i<0&&x>=0)i=n-1;
+      [...el.children].forEach((s,j)=>s.classList.toggle('on',j===i))}
+    hraf=requestAnimationFrame(step)};
+  hraf=requestAnimationFrame(step)}
 const bdHtml2=bd=>bd.length>1?`<div class="bd">${bd.map(c=>`<button class="chip${isPart(c)?' pt':''}" data-w="${c[3]}"><span class="cj">${esc(c[0])}</span><span class="cr">${esc(c[1])}</span><span class="ce">${esc(c[2])}</span></button>`).join('')}</div>`:'';
 function dDraw(){const D=DLG[DS.i],d=st.dlg;if(DS.cur>=0)DS.pk=DS.cur;const pl=D.lines[DS.pk]||D.lines[0];
   const opt=(k,v,l)=>`<button data-dk="${k}" data-dv="${v}" aria-pressed="${String(d[k])===String(v)}">${l}</button>`;
@@ -1109,7 +1133,7 @@ function dDraw(){const D=DLG[DS.i],d=st.dlg;if(DS.cur>=0)DS.pk=DS.cur;const pl=D
 function dPause(){DS.ps=DS.cur>=0?DS.cur:DS.pk;DS.on=false;DS.tok++;DS.turn=false;clearTimeout(DS.t);stopAll()}
 function dStop(){DS.ps=-1;DS.on=false;DS.tok++;DS.cur=-1;DS.turn=false;clearTimeout(DS.t);stopAll()}
 function dLine(k,cb){const L=DLG[DS.i].lines[k],v=dVoice(L.w),s=L.sp?DSPD.s:(DSPD[st.dlg.speed]||DSPD.n),o=DOFF[s[1]][v][L.a];
-  la.pause();clip('dlg'+(v==='m'?'-m':'')+s[0]+'.mp3',o,null,err=>{cb&&cb(o[1])});return o[1];
+  la.pause();clip('dlg'+(v==='m'?'-m':'')+s[0]+'.mp3',o,()=>hiRo(`[data-dl="${k}"] .br`,o,s[0]==='-sp',s[0]==='-sp'&&SPON[v][L.a]),err=>{cb&&cb(o[1])});return o[1];
 }
 function dRun(k){const tok=DS.tok,D=DLG[DS.i];if(!DS.on||tok!==DS.tok)return;
   if(k>=D.lines.length){DS.on=false;DS.cur=-1;dDraw();return}
@@ -1170,10 +1194,10 @@ function lDlgHtml(role){const D=DLG[CS.L.d],S=CS.dl;if(S.cur>=0)S.pk=S.cur;const
   return cmHtml(CS.L.d,pk,role&&pl.w==='y'&&!S.shown.has(pk))+`<div class="dchat">${D.lines.map((L,k)=>{const hide=role&&L.w==='y'&&!S.shown.has(k);
    return `<div class="bub ${L.w}${S.cur===k||(!S.on&&S.cur<0&&S.ps===k)?' on':''}" data-ldl="${k}"><div class="who">${L.w==='s'?'Them':'You'}</div>`+
     (hide?`<div class="bh">${esc(L.en)}</div>${S.cur===k?'<span class="turn">Your turn — say it in Japanese</span>':''}`
-         :`<div class="bj">${esc(L.ja)}</div>${st.ro?`<div class="br">${esc(L.ro)}</div>`:''}<div class="be">${esc(L.en)}</div>`)+`</div>`}).join('')}</div>`;
+         :`<div class="bj">${esc(L.ja)}</div>${st.ro?`<div class="br">${roHtml(L.ro)}</div>`:''}<div class="be">${esc(L.en)}</div>`)+`</div>`}).join('')}</div>`;
 }
 function lDlgLine(k,cb){const L=DLG[CS.L.d].lines[k],v=dVoice(L.w),key=L.sp?'dx':'dp',o=DOFF[key][v][L.a];la.pause();
-  clip('dlg'+(v==='m'?'-m':'')+(L.sp?'-sp':'')+'.mp3',o,null,()=>cb&&cb(o[1]));}
+  clip('dlg'+(v==='m'?'-m':'')+(L.sp?'-sp':'')+'.mp3',o,()=>hiRo(`[data-ldl="${k}"] .br`,o,!!L.sp,L.sp&&SPON[v][L.a]),()=>cb&&cb(o[1]));}
 function lDlgPause(){const S=CS.dl;S.ps=S.cur>=0?S.cur:(S.pk||0);S.on=false;S.tok++;clearTimeout(S.t);stopAll()}
 function lDlgBtns(lbl){const S=CS.dl;return S.on?'<button data-ldp="pause">❚❚ Pause</button><button data-ldp="stop">■ Stop</button>':S.ps>=0?'<button data-ldp="resume">▶ Play from here</button><button data-ldp="start">⏮ Restart</button>':`<button data-ldp="start">${lbl}</button>`}
 function lDlgStop(){const S=CS.dl;if(!S)return;S.ps=-1;S.on=false;S.tok++;S.cur=-1;clearTimeout(S.t);stopAll()}
