@@ -260,6 +260,7 @@ body{padding-bottom:var(--navh)}
 .chipbar .chips{display:flex;padding:2px 0 0}
 .psw,.gback{display:none!important}
 .fv .fset>h2,.gv .fset>h2,.dv .fset>h2,.cv .fset>h2{display:none}
+.gtit{font-size:22px;margin:0 0 4px}
 .chips button{flex:none;border:0;border-radius:999px;padding:0 14px;min-height:38px;font-size:15px;color:#dfe5f6;background:#26387a}
 .chips button[aria-pressed=true]{background:#fff;color:var(--ai);font-weight:700}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;border-top:1px solid #e3e6ee;display:flex;padding:4px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px -12px rgba(0,0,0,.4)}
@@ -954,9 +955,9 @@ function gStop(){if(G.raf)cancelAnimationFrame(G.raf);G={on:false}}
 function gSetup(){gStop();const g=st.g;
   const opt=(k,v,l,sm)=>`<button data-gk="${k}" data-gv="${esc(v)}" aria-pressed="${String(g[k])===String(v)}">${esc(l)}${sm!=null?`<small>${esc(sm)}</small>`:''}</button>`;
   const best=BEST[bestKey()];
-  $('gm').innerHTML=`<div class="fset"><h2>Games</h2><p>Quick games for any section. Your best score for each game and section is kept on this phone.</p>
-   <div class="gcards">${GAMES.map(x=>`<button data-gk="game" data-gv="${x[0]}" aria-pressed="${g.game===x[0]}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span></button>`).join('')}</div>
-   ${g.game==='price'?'':`<div class="fgrp"><h3>Section</h3><div class="fopts">${fcDecks().map(d=>opt('deck',d[0],d[1])).join('')}</div></div>`}
+  const gi=GAMES.find(x=>x[0]===g.game)||GAMES[0];
+  $('gm').innerHTML=`<div class="fset"><h3 class="gtit">${esc(gi[1])}</h3><p>${esc(gi[2])}. Your best score for each section is kept on this phone.</p>
+   ${g.game==='price'?'':`<div class="fgrp"><h3>Section</h3><div class="fopts">${fcDecks().filter(d=>d[0]!=='words').map(d=>opt('deck',d[0],d[1])).join('')}</div></div>`}
    ${g.game==='rain'?`<div class="fgrp"><h3>Time</h3><div class="fopts">${opt('secs','30','30 seconds')}${opt('secs','60','60 seconds')}</div></div>`:''}
    <div class="gbest">${best?`Your best here: <b>${best}</b>`:'No score yet for this game and section'}</div>
    <button class="fgo" data-gstart="1">Play</button></div>`;
@@ -1593,12 +1594,12 @@ function navSync(){const n=navOf(st.sc);
   document.body.classList.toggle('phv',n==='phrases');
   const T={phrases:'Phrases',course:'Course',dlg:'Dialogues',practice:'Practice',learn:'Hands-free'};const h1=document.querySelector('.hd h1');if(h1&&h1.firstChild)h1.firstChild.textContent=T[n];
   let due=0;try{due=srsDue().length}catch(e){}
-  const C={phrases:[['fav','☆ Starred'],...S.map(s=>[s.id,s.name])],course:[['course','Lessons'],['rev','Daily review'+(due?` (${due})`:'')],['pat','Grammar notes']],practice:[['fc','Flashcards'],['game','Games']]}[n]||[];
-  $('chips').innerHTML=C.map(([id,nm])=>`<button data-sec="${id}" aria-pressed="${st.sc===id}">${esc(nm)}</button>`).join('');
+  const C={phrases:[['fav','☆ Starred'],...S.map(s=>[s.id,s.name])],course:[['course','Lessons'],['rev','Daily review'+(due?` (${due})`:'')],['pat','Grammar notes']],practice:[['fc','Flashcards'],['g:rain','Word rain'],['g:pick','Listen'],['g:build','Build'],['g:price','Prices']]}[n]||[];
+  $('chips').innerHTML=C.map(([id,nm])=>`<button data-sec="${id}" aria-pressed="${st.sc===id||(st.sc==='game'&&id==='g:'+st.g.game)}">${esc(nm)}</button>`).join('');
   $('chipbar').hidden=!C.length;
   document.querySelectorAll('.psw [data-prac]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.prac===st.sc));
   const on=$('chips').querySelector('[aria-pressed=true]');if(on)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
-function goSc(sc){st.sc=sc;if(SECS.includes(sc)||sc==='fav')st.lastSec=sc;if(sc==='fc'||sc==='game')st.prac=sc;$('q').value='';save();tabs();render();window.scrollTo(0,0)}
+function goSc(sc){if(sc.startsWith('g:')){const gm=sc.slice(2);if(G.on&&st.g.game!==gm)gStop();st.g.game=gm;sc='game'}st.sc=sc;if(SECS.includes(sc)||sc==='fav')st.lastSec=sc;if(sc==='fc')st.prac='fc';if(sc==='game')st.prac='g:'+st.g.game;$('q').value='';save();tabs();render();window.scrollTo(0,0)}
 $('bnav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const n=b.dataset.nav;
   goSc(n==='phrases'?(st.lastSec||'basics'):n==='practice'?(st.prac||'fc'):n)});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(b)goSc(b.dataset.sec)});

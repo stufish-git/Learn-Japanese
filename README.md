@@ -38,7 +38,7 @@ When changing `index.html`, bump `CORE` in `sw.js` so installed copies update. W
 
 ## Layout
 
-A bottom bar with five places: Phrases, Course, Dialogues, Practice and Hands-free. The header shows the screen you're on, and any sub-sections are chips pinned under it in the same style everywhere: Phrases (☆ Starred, Basics … Help), Course (Lessons, Daily review, Grammar notes) and Practice (Flashcards, Games). On Phrases the compact player docks under the pinned chips. The ⚙ button opens Settings: voice (woman/man), Save for offline and About. The app always opens on Phrases → Basics.
+A bottom bar with five places: Phrases, Course, Dialogues, Practice and Hands-free. The header shows the screen you're on, and any sub-sections are chips pinned under it in the same style everywhere: Phrases (☆ Starred, Basics … Help), Course (Lessons, Daily review, Grammar notes) and Practice (Flashcards, Word rain, Listen, Build, Prices). On Phrases the compact player docks under the pinned chips. The ⚙ button opens Settings: voice (woman/man), Save for offline and About. The app always opens on Phrases → Basics.
 
 ## Hands-free note
 
