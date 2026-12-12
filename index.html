@@ -261,6 +261,10 @@ body{padding-bottom:var(--navh)}
 .psw,.gback{display:none!important}
 .fv .fset>h2,.gv .fset>h2,.dv .fset>h2,.cv .fset>h2{display:none}
 .gtit{font-size:22px;margin:0 0 4px}
+.gpanel{border:3px solid #1b1b22;border-radius:8px;overflow:hidden;box-shadow:4px 4px 0 rgba(0,0,0,.2);margin:4px 0 14px;background:#fff}.gpanel svg{display:block;width:100%;height:auto}
+.gsc{margin-top:22px}.gsc h3{font-size:17px;margin:0 0 8px}.gsc ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gsc li{display:flex;justify-content:space-between;padding:11px 16px;border-top:1px solid var(--line);font-size:15px}.gsc li:first-child{border-top:0}.gsc li b{font-size:16px}.gsc li .no{color:var(--soft)}
+
 .chips button{flex:none;border:0;border-radius:999px;padding:0 14px;min-height:38px;font-size:15px;color:#dfe5f6;background:#26387a}
 .chips button[aria-pressed=true]{background:#fff;color:var(--ai);font-weight:700}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;border-top:1px solid #e3e6ee;display:flex;padding:4px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px -12px rgba(0,0,0,.4)}
@@ -956,11 +960,13 @@ function gSetup(){gStop();const g=st.g;
   const opt=(k,v,l,sm)=>`<button data-gk="${k}" data-gv="${esc(v)}" aria-pressed="${String(g[k])===String(v)}">${esc(l)}${sm!=null?`<small>${esc(sm)}</small>`:''}</button>`;
   const best=BEST[bestKey()];
   const gi=GAMES.find(x=>x[0]===g.game)||GAMES[0];
-  $('gm').innerHTML=`<div class="fset"><h3 class="gtit">${esc(gi[1])}</h3><p>${esc(gi[2])}. Your best score for each section is kept on this phone.</p>
+  let panel='';try{panel=`<div class="gpanel">${CM.game(g.game,dVoice('y'),dVoice('s'))}</div>`}catch(e){}
+  let scores='';if(g.game!=='price'){const sx=g.game==='rain'?':'+g.secs:'';scores=`<div class="gsc"><h3>Your best scores${g.game==='rain'?` · ${g.secs} seconds`:''}</h3><ul>${fcDecks().filter(d=>d[0]!=='words').map(d=>{const v=BEST[g.game+':'+d[0]+sx];return `<li><span>${esc(d[1])}</span>${v?`<b>${v}</b>`:'<span class="no">not played</span>'}</li>`}).join('')}</ul></div>`}
+  $('gm').innerHTML=panel+`<div class="fset"><h3 class="gtit">${esc(gi[1])}</h3><p>${esc(gi[2])}. ${g.game==='price'?'Your best score is kept on this phone.':'Your best score for each section is kept on this phone.'}</p>
    ${g.game==='price'?'':`<div class="fgrp"><h3>Section</h3><div class="fopts">${fcDecks().filter(d=>d[0]!=='words').map(d=>opt('deck',d[0],d[1])).join('')}</div></div>`}
    ${g.game==='rain'?`<div class="fgrp"><h3>Time</h3><div class="fopts">${opt('secs','30','30 seconds')}${opt('secs','60','60 seconds')}</div></div>`:''}
    <div class="gbest">${best?`Your best here: <b>${best}</b>`:'No score yet for this game and section'}</div>
-   <button class="fgo" data-gstart="1">Play</button></div>`;
+   <button class="fgo" data-gstart="1">Play</button>${scores}</div>`;
 }
 function gHead(left,right){return `<div class="ghead"><span>${left}</span><span>${right}</span><button data-gquit="1">Stop</button></div>`}
 function gEnd(score,outOf,unit){gStop();const nb=saveBest(score),best=BEST[bestKey()]||score;
@@ -1180,6 +1186,7 @@ const fingers=n=>fist+[...Array(n)].map((_,i)=>`<rect x="${-3-(n-1)*4+i*8}" y="-
 const open=`<path d="M-8 -6 L14 -14 L16 -8 L18 -2 L16 4 L-6 8 Z" fill="${SKIN}" stroke="${LINE}" stroke-width="2" stroke-linejoin="round"/>`;
 const palm=`<path d="M-9 8 L-9 -14 Q-9 -20 -4 -20 L6 -20 Q10 -20 10 -14 L10 8 Z" fill="${SKIN}" stroke="${LINE}" stroke-width="2"/>${[-6,-1,4].map(x=>`<line x1="${x}" y1="-20" x2="${x}" y2="-12" stroke="${LINE}" stroke-width="1.2"/>`).join('')}`;
 const PROP={
+ umbrella:`<g transform="translate(-6,-6)"><path d="M0 0 L0 -70" stroke="${LINE}" stroke-width="3"/><path d="M-62 -66 Q0 -128 62 -66 Q46 -76 31 -66 Q16 -76 0 -66 Q-16 -76 -31 -66 Q-46 -76 -62 -66Z" fill="#e3432b" stroke="${LINE}" stroke-width="2.5"/><path d="M0 -112 L0 -122" stroke="${LINE}" stroke-width="3"/></g>`,
  menu:`<g transform="rotate(-8)"><rect x="-26" y="-44" width="40" height="54" rx="3" fill="#f3e3c3" stroke="${LINE}" stroke-width="2"/>${T(-6,-26,'MENU','font-size="9" text-anchor="middle" fill="#2a1f24"')}${[-16,-9,-2,5].map(y=>`<line x1="-20" y1="${y}" x2="8" y2="${y}" stroke="#a07c52" stroke-width="2"/>`).join('')}</g>`,
  card:`<g transform="rotate(-12)"><rect x="-22" y="-30" width="38" height="24" rx="3" fill="#3f6fb5" stroke="${LINE}" stroke-width="2"/><rect x="-18" y="-24" width="9" height="7" rx="1" fill="#f2c14e"/></g>`,
  suica:`<g transform="rotate(-12)"><rect x="-22" y="-30" width="38" height="24" rx="3" fill="#7fc97a" stroke="${LINE}" stroke-width="2"/>${T(-3,-14,'IC','font-size="10" fill="#fff" text-anchor="middle"')}</g>`,
@@ -1218,6 +1225,7 @@ function person(c,x,pose,face,talk,flip,prop){const s=flip?-1:1;let arms='',tilt
    case 'raise':arms=arm(c,[30,52],[56,-6],P||fist);break;
    case 'phone':arms=arm(c,[30,52],[30,8],`<g transform="rotate(20)">${PROP.phone}</g>`+fist);break;
    case 'pray':arms=arm(c,[30,52],[6,46],`<path d="M-5 10 L-5 -18 Q0 -26 5 -18 L5 10 Z" fill="${SKIN}" stroke="${LINE}" stroke-width="2"/>`);break;
+   case 'ear':arms=arm(c,[30,52],[40,-14],`<g transform="rotate(-70)">${open}</g>`);break;
    case 'dish':arms=arm(c,[30,52],[78,88],open);break;
   }
   const sweat=(face==='unsure'&&pose!=='sorry')?`<path d="M40 -26 q6 10 0 14 q-6 -4 0 -14" fill="#9fd3ff" stroke="${LINE}" stroke-width="1.4"/>`:'';
@@ -1253,7 +1261,43 @@ function svg(d,k,o){const D=DLG[d],S=CMX[d];if(!D||!S)return '';const L=D.lines[
    <g style="transform-origin:${sp==='s'?'25% 60%':'75% 60%'};transform:scale(1.05)">${person(staff,112,sP[0],sP[1],sp==='s',false,sP[2])}${person(you,298,yP[0],hide?'unsure':yP[1],sp==='y'&&!hide,true,yP[2])}${bg.front()}
    ${(sp==='s'?pz[0]:lastS[0])==='dish'?`<g transform="translate(198,246)"><ellipse cx="0" cy="12" rx="26" ry="7" fill="#f4f1ea" stroke="${LINE}" stroke-width="1.5"/><ellipse cx="0" cy="8" rx="13" ry="5" fill="#6b8f3e"/></g>`:''}</g>
    ${bubble(L.ja,sp,hide)}</svg>`}
-return {svg};
+/* ---------------- game panels (animated, decorative) ---------------- */
+function game(kind,yg,sg){
+  const you=Object.assign({},TRAVELLER[yg||'f']);you.hairSvg=you.hair();
+  const staff=r=>{const o=Object.assign({iris:'#5a3a2a'},ROLE[r]);o.hairSvg=o.hair(sg||'f');return o};
+  const bub=(w,x,y,cls,st)=>`<g class="${cls}" style="${st||''}"><g transform="translate(${x},${y})"><rect x="${-w.length*9-10}" y="-16" width="${w.length*18+20}" height="30" rx="15" fill="#fff" stroke="${LINE}" stroke-width="2"/>${T(0,5,w,'font-size="17" text-anchor="middle" fill="#1b1b22"')}</g></g>`;
+  const css=`<style>.gdrop{animation:gfall linear infinite}@keyframes gfall{from{transform:translateY(-40px)}to{transform:translateY(270px)}}
+.gwave{animation:gwave 1.6s ease-out infinite;transform-origin:160px 128px}@keyframes gwave{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.5)}}
+.gblk{animation:gblk 4.8s ease-in infinite}@keyframes gblk{0%{transform:translateY(-170px);opacity:0}8%{opacity:1}22%,86%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+.gnum{opacity:0;animation:gnum 4.5s steps(1) infinite}@keyframes gnum{0%,32%{opacity:1}33%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.gdrop,.gwave,.gblk,.gnum{animation:none}.gnum{opacity:0}.gnum.last{opacity:1}}</style>`;
+  let body='';
+  if(kind==='rain'){
+    const words=[['水',60,0],['駅',150,1.2],['ビール',250,.5],['ありがとう',330,1.8],['お茶',100,2.4],['すみません',210,3],['トイレ',300,.9]];
+    const rain=Array.from({length:26},(_,i)=>`<line x1="${(i*37)%400}" y1="${(i*53)%220}" x2="${(i*37)%400-6}" y2="${(i*53)%220+16}" stroke="#cfe3f5" stroke-width="2" opacity=".7"/>`).join('');
+    body=`<defs><linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6f96"/><stop offset="1" stop-color="#9fb4d3"/></linearGradient></defs>
+     <rect width="400" height="240" fill="url(#gsky)"/>${[[0,120,70],[70,95,60],[300,105,100]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${240-y}" fill="#7b8bab"/>`).join('')}${rain}
+     <g transform="translate(0,-60)">${person(you,200,'raise','happy',false,false,'umbrella')}</g>
+     ${words.map(([w,x,d],i)=>bub(w,x,0,'gdrop',`animation-delay:${-d}s;animation-duration:${3.4+(i%3)*.5}s`)).join('')}<rect x="0" y="214" width="400" height="26" fill="#6b7894"/>`;
+  }else if(kind==='pick'){
+    body=`<g transform="scale(1,.75)">${BG.station.wall()}</g><g transform="translate(0,-62)">${person(staff('station'),110,'idle','happy',true,false)}${person(you,300,'ear','surprised',false,true)}</g>
+     ${[0,.5,1].map(d=>`<path class="gwave" style="animation-delay:${d}s" d="M168 112 q12 16 0 32 M182 104 q20 24 0 48" stroke="#e3432b" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')}
+     ${bub('5番線です',112,20,'')}<rect x="0" y="216" width="400" height="24" fill="#f2c14e"/>`;
+  }else if(kind==='build'){
+    const blk=[['これ',70],['を',140],['ください',232]];
+    body=`<rect width="400" height="240" fill="#f6ead6"/><rect y="170" width="400" height="70" fill="#e4d3b4"/>
+     <g transform="translate(0,-70) scale(1)">${person(you,345,'think','unsure',false,true)}</g>
+     <rect x="20" y="176" width="280" height="10" rx="5" fill="#c9b48e"/>
+     ${blk.map(([w,x],i)=>`<g class="gblk" style="animation-delay:${i*.45}s"><rect x="${x-w.length*11-12}" y="132" width="${w.length*22+24}" height="42" rx="8" fill="#fff" stroke="${LINE}" stroke-width="2.5"/>${T(x,161,w,'font-size="21" text-anchor="middle" fill="#1b1b22"')}</g>`).join('')}`;
+  }else{
+    const nums=['¥150','¥480','¥680'];
+    body=`<g transform="scale(1,.75)">${BG.konbini.wall()}</g><g transform="translate(0,-62)">${person(staff('konbini'),95,'idle','smile',true,false)}${person(you,315,'hold','happy',false,true,'coins')}</g>
+     <rect x="0" y="196" width="400" height="44" fill="#dfe3e8"/><rect x="0" y="192" width="400" height="6" fill="#b8c0c9"/>
+     <g transform="translate(200,150)"><rect x="-58" y="-34" width="116" height="62" rx="8" fill="#3b4250" stroke="${LINE}" stroke-width="2.5"/><rect x="-48" y="-24" width="96" height="40" rx="4" fill="#9be3b0"/>
+     ${nums.map((n,i)=>`<g class="gnum${i===2?' last':''}" style="animation-delay:${i*1.5}s">${T(0,6,n,'font-size="24" text-anchor="middle" fill="#15301f"')}</g>`).join('')}</g>`;
+  }
+  return `<svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">${css}${body}</svg>`}
+return {svg,game};
 })();
 let CMK='';
 function cmHtml(d,k,hide){if(typeof CM==='undefined'||!CMX[d])return '';const y=dVoice('y'),s=dVoice('s'),key=[d,k,hide?1:0,y,s].join('.'),go=key!==CMK;CMK=key;
