@@ -36,6 +36,10 @@ Open the GitHub Pages address in Safari → Share → Add to Home Screen. Open t
 Audio generated with the Kokoro-82M text-to-speech model (voices jf_alpha, jm_kumo, bf_emma, bm_george).
 When changing `index.html`, bump `CORE` in `sw.js` so installed copies update. When any audio changes, also bump `AV` in `index.html` (every audio address carries `?v=AV`, so phones fetch the new file instead of a stale copy) and `MEDIA` in `sw.js` (with the matching name in `index.html`) to clear old saved audio.
 
+## Layout
+
+A bottom bar with five places: Phrases (section chips from Starred to Help, the player and phrase list), Course (Daily review, Grammar notes and the 17 lessons), Dialogues, Practice (Flashcards and Games, with a switch at the top) and Hands-free. The ⚙ button opens Settings: voice (woman/man), Save for offline and About. The app always opens on Phrases → Basics.
+
 ## Hands-free note
 
 The hands-free tracks were built before the newest phrases (introductions, “you’re welcome”, itadakimasu, good night, chotto matte and a few others), so those phrases are not in them yet.

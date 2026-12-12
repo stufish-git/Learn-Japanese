@@ -86,14 +86,25 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div class="sh-me"><b id="shEn"></b><span id="shRo"></span></div>
   <div class="sh-nav"><button id="shPrev" aria-label="Previous phrase">‹</button><button class="p" id="shPlay">▶ Play aloud</button><button id="shNext" aria-label="Next phrase">›</button></div>
 </div>
+<div class="sets" id="sets" hidden role="dialog" aria-modal="true" aria-labelledby="setH"><div class="ab-in">
+  <div class="ab-top"><h2 id="setH">Settings</h2><button class="ab-x" id="setX" aria-label="Close">✕</button></div>
+  <h3>Voice</h3><div id="setVoice"></div>
+  <div id="setOffW"><h3>Offline</h3><p class="sm">Save every sound file on this phone so the app works without signal.</p><div id="setOff"></div></div>
+  <h3>About</h3><p><button class="abtb2" id="setAbout">About, privacy and credits</button></p>
+</div></div>
+<nav class="bnav" id="bnav" aria-label="Main">
+  <button data-nav="phrases"><b>句</b>Phrases</button><button data-nav="course"><b>学</b>Course</button><button data-nav="dlg"><b>話</b>Dialogues</button><button data-nav="practice"><b>練</b>Practice</button><button data-nav="learn"><b>聴</b>Hands-free</button>
+</nav>
 <header class="top">
   <div class="wrap">
     <div class="hd">
       <div><h1>Japanese travel phrases<small>Tap a phrase to hear it — English subtitles appear below</small></h1>
       <div class="vsw" role="group" aria-label="Speaker voice"><span>Voice</span><button data-v="f" aria-pressed="true">Woman</button><button data-v="m" aria-pressed="false">Man</button></div><button class="abtb" id="bAbout">About</button><span class="off" id="off"><button id="offB">Save for offline</button><span id="offS"></span></span></div>
+      <button class="gear" id="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       <svg class="torii" viewBox="0 0 46 40" aria-hidden="true"><path d="M2 6c8 3 34 3 42 0l-2 6H4z" fill="#e3432b"/><rect x="7" y="15" width="32" height="4" fill="#e3432b"/><rect x="10" y="10" width="5" height="30" fill="#e3432b"/><rect x="31" y="10" width="5" height="30" fill="#e3432b"/><rect x="21" y="12" width="4" height="7" fill="#e3432b"/></svg>
     </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Scenes"></nav>
+    <div class="chips" id="chips" role="toolbar" aria-label="Phrase sections"></div>
   </div>
 </header>
 
@@ -233,6 +244,40 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .mini .ms{width:44px;height:44px;border-radius:50%;border:1px solid #2c3963;background:#141c35;color:#fff;display:grid;place-items:center;flex:none}
 .mini .mb{height:3px;background:#1e2742;margin:10px -16px 0}.mini .mb i{display:block;height:100%;width:0;background:var(--red)}
 .hide-ro .mini .mr{display:none}
+
+/* ---- navigation: slim header, bottom bar, section chips, practice switch, settings ---- */
+:root{--navh:calc(62px + env(safe-area-inset-bottom))}
+body{padding-bottom:var(--navh)}
+.top{padding:12px 0 0}
+.hd h1 small,.hd .torii,.hd .vsw,.hd #bAbout,.hd .off,#tabs{display:none!important}
+.hd h1{font-size:20px}
+.gear{width:44px;height:44px;border-radius:50%;border:1px solid #3a4b85;background:none;color:#fff;display:grid;place-items:center;flex:none}
+.top .hd{padding-bottom:12px}
+.chips{display:none;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.phv .chips{display:flex}
+.chips button{flex:none;border:0;border-radius:999px;padding:0 14px;min-height:38px;font-size:15px;color:#dfe5f6;background:#26387a}
+.chips button[aria-pressed=true]{background:#fff;color:var(--ai);font-weight:700}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;border-top:1px solid #e3e6ee;display:flex;padding:4px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px -12px rgba(0,0,0,.4)}
+.bnav button{flex:1;border:0;background:none;text-align:center;font-size:12px;color:#5b6378;padding:4px 0;min-height:52px}
+.bnav b{display:block;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:22px;color:#9aa3b5;line-height:1.2}
+.bnav button[aria-current=page]{color:var(--ai);font-weight:700}.bnav button[aria-current=page] b{color:var(--red)}
+.fv .fbtns,.dplay,.cv .fbtns{bottom:var(--navh)!important}
+.psw{display:none;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin:14px auto 0;max-width:420px}
+.fvv .psw,.gvv .psw{display:flex}
+.psw button{flex:1;border:0;background:none;border-radius:999px;min-height:40px;font-size:15px;color:var(--soft)}
+.psw button[aria-pressed=true]{background:var(--ai);color:#fff;font-weight:700}
+.gback{display:none;margin:14px 0 0}.pvv .gback{display:block}
+.gback button{border:0;background:none;color:var(--soft);min-height:44px;padding:0 4px;font-size:15px;text-decoration:underline}
+.gram{width:100%;text-align:left;margin:0 0 14px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card);display:flex;gap:12px;align-items:center;color:var(--ink)}
+.gram>b{font-family:"Shippori Mincho B1",serif;font-weight:800;color:var(--red);font-size:22px}
+.gram span b{display:block;font-size:17px}.gram small{color:var(--soft);font-size:14px}
+.sets{position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto}
+.sets[hidden]{display:none}
+.sets .vsw{display:inline-flex!important;margin-top:4px}
+.sets .off{display:inline-flex;margin:4px 0 0}.sets .off button{color:var(--ink);border-color:var(--line)}.sets .off span{color:var(--soft)}
+.sets .vsw{background:var(--card);border:1px solid var(--line)}.sets .vsw span{display:none}.sets .vsw button{color:var(--ink)}.sets .vsw button[aria-pressed=true]{background:var(--ai);color:#fff}
+.sets .abtb2{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 16px;min-height:44px;font-size:15px}
 .shb{border:0;background:none;width:44px;height:44px;border-radius:50%;color:var(--soft);display:grid;place-items:center}
 .staff{position:fixed;inset:0;z-index:100;background:#fffdf6;color:#14141c;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))}
 .staff[hidden]{display:none}
@@ -271,6 +316,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .ptab td:nth-child(2){color:var(--red);font-weight:700;white-space:nowrap;width:3.5em}
 .lp .lw{font-size:15px;color:var(--gold);min-height:1.4em;margin-top:6px}
 </style>
+<div class="wrap gback"><button>‹ Course</button></div>
 <section class="wrap pv" aria-label="Building blocks">
   <h2 style="margin:0 0 4px;font-size:24px">Building blocks</h2>
   <p style="margin:0 0 14px;color:var(--soft)">Most phrases are built from a few patterns. Learn the pattern, swap the word, and you can say things that aren’t in this app. Tap an example to hear it.</p>
@@ -318,6 +364,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .fdone{text-align:center;padding:30px 10px}.fdone h2{font-size:28px;margin:0 0 6px}.fdone p{color:var(--soft);margin:0 0 18px}
 .fdone .fbtns{flex-direction:column;max-width:360px;margin:0 auto}
 </style>
+<div class="wrap"><div class="psw" role="group" aria-label="Practice"><button data-prac="fc">Flashcards</button><button data-prac="game">Games</button></div></div>
 <section class="wrap fv" aria-label="Flashcards"><div id="fc"></div></section>
 
 
@@ -647,6 +694,7 @@ function tabs(){
   const t=[`<button class="tab" role="tab" data-sc="course" aria-selected="${st.sc==='course'}"><b>学</b>Course</button>`,`<button class="tab" role="tab" data-sc="learn" aria-selected="${st.sc==='learn'}"><b>聴</b>Hands-free</button>`,`<button class="tab" role="tab" data-sc="pat" aria-selected="${st.sc==='pat'}"><b>型</b>Building blocks</button>`,`<button class="tab" role="tab" data-sc="fc" aria-selected="${st.sc==='fc'}"><b>札</b>Flashcards</button>`,`<button class="tab" role="tab" data-sc="game" aria-selected="${st.sc==='game'}"><b>遊</b>Games</button>`,`<button class="tab" role="tab" data-sc="dlg" aria-selected="${st.sc==='dlg'}"><b>話</b>Dialogues</button>`,...S.map(s=>`<button class="tab" role="tab" data-sc="${s.id}" aria-selected="${st.sc===s.id}"><b>${s.k}</b>${esc(s.name)}</button>`),
     `<button class="tab" role="tab" data-sc="fav" aria-selected="${st.sc==='fav'}"><b>★</b>Starred</button>`];
   $('tabs').innerHTML=t.join('');
+  if(window.navSync)try{navSync()}catch(e){}
 }
 function items(){
   const q=$('q').value.trim().toLowerCase();
@@ -1304,6 +1352,7 @@ function srsNext(){const ids=srsAll();if(!ids.length)return null;const d=ids.map
 function cHome(){CS={n:-1};const due=srsDue(),tot=srsCount(),nd=LESSONS.filter((l,i)=>DONE[i]).length;
   $('cs').innerHTML=`<div class="rev"><div><b>${due.length?`Today’s review: ${due.length} phrase${due.length>1?'s':''}`:'Daily review'}</b><span>${due.length?'Phrases you missed, coming back at the right time.':tot?(()=>{const nx=srsNext();return `Nothing due today · next review ${nx.when} (${nx.n} phrase${nx.n>1?'s':''})`})():'Phrases you get wrong in lessons, flashcards and games will come back here.'}</span></div>
    <button data-crev="1" ${tot?'':'disabled'}>${due.length||!tot?'Review':'Practise anyway'}</button></div>
+   <button class="gram" data-gram="1"><b>型</b><span><b>Grammar notes</b><small>Sentence patterns and particles — the building blocks</small></span></button>
    <div class="fset"><h2>Course</h2><p>${LESSONS.length} short lessons from first words to full conversations — do them in order or jump to any one. ${nd?`<b>${nd} of ${LESSONS.length} done.</b>`:''}</p></div>
    <ul class="llist">${LESSONS.map((l,i)=>`<li class="${DONE[i]?'done':''}"><button data-cl="${i}"><span class="num">${DONE[i]?'✓':i+1}</span><span><b>${esc(l.t)}</b><small>${l.p.length} phrases${l.d!=null?' · dialogue':''}${DONE[i]?' · done':''}</small></span></button></li>`).join('')}</ul>`;
 }
@@ -1527,6 +1576,34 @@ let miniOut=false;
 function miniVis(){const p=document.querySelector('.player');const on=miniOut&&p&&p.offsetParent!==null&&!!cur;$('mini').classList.toggle('show',on)}
 try{new IntersectionObserver(es=>{miniOut=!es[0].isIntersecting;miniVis()},{threshold:0}).observe(document.querySelector('.player'))}catch(e){}
 $('mPlay').onclick=()=>$('bPlay').click();$('mShow').onclick=()=>$('bShow').click();
+
+/* ---- navigation ---- */
+const SECS=S.map(s=>s.id);
+const navOf=sc=>sc==='course'||sc==='pat'?'course':sc==='dlg'?'dlg':sc==='fc'||sc==='game'?'practice':sc==='learn'?'learn':'phrases';
+function navSync(){const n=navOf(st.sc);
+  document.querySelectorAll('#bnav [data-nav]').forEach(b=>b.toggleAttribute('aria-current',false)||b.dataset.nav===n&&b.setAttribute('aria-current','page'));
+  document.body.classList.toggle('phv',n==='phrases');
+  $('chips').innerHTML=[['fav','☆ Starred'],...S.map(s=>[s.id,s.name])].map(([id,nm])=>`<button data-sec="${id}" aria-pressed="${st.sc===id}">${esc(nm)}</button>`).join('');
+  document.querySelectorAll('.psw [data-prac]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.prac===st.sc));
+  const on=$('chips').querySelector('[aria-pressed=true]');if(on)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
+function goSc(sc){st.sc=sc;if(SECS.includes(sc)||sc==='fav')st.lastSec=sc;if(sc==='fc'||sc==='game')st.prac=sc;$('q').value='';save();tabs();render();window.scrollTo(0,0)}
+$('bnav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const n=b.dataset.nav;
+  goSc(n==='phrases'?(st.lastSec||'basics'):n==='practice'?(st.prac||'fc'):n)});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(b)goSc(b.dataset.sec)});
+document.querySelector('.psw').addEventListener('click',e=>{const b=e.target.closest('[data-prac]');if(b&&b.dataset.prac!==st.sc)goSc(b.dataset.prac)});
+document.querySelector('.gback').addEventListener('click',()=>goSc('course'));
+document.addEventListener('click',e=>{if(e.target.closest('[data-gram]'))goSc('pat')});
+/* settings: move the voice switch and offline saver into the settings sheet */
+$('setVoice').appendChild(document.querySelector('.vsw'));
+{const off=$('off');if(off){$('setOff').appendChild(off)}else $('setOffW').hidden=true}
+let setOpen=false;
+function setShow(){setOpen=true;$('sets').hidden=false;document.body.style.overflow='hidden';try{history.pushState({sets:1},'')}catch(e){}$('setX').focus()}
+function setHide(){if(!setOpen)return;setOpen=false;$('sets').hidden=true;document.body.style.overflow=''}
+$('gear').onclick=setShow;
+$('setX').onclick=()=>{if(history.state&&history.state.sets){try{history.back();return}catch(e){}}setHide()};
+addEventListener('popstate',()=>{if(setOpen)setHide()});
+$('setAbout').onclick=()=>{setHide();setTimeout(()=>$('bAbout').click(),50)};
+navSync();
 /* Show-staff mode: full-screen card with big Japanese to show to someone */
 const SHW={list:[],i:0,lock:null,open:false};
 function shFit(){const box=$('shMain'),el=$('shJa');let fs=Math.min(innerWidth*.17,innerHeight*.16,150);el.style.fontSize=fs+'px';
