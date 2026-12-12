@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Japanese">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="claude:search" content="A Japanese travel phrasebook app with spoken audio and English subtitles, plus word-by-word breakdowns, a building-blocks guide to common sentence patterns and particles, flashcards in both directions, and a hands-free listen-and-repeat mode, with a choice of a woman’s or a man’s voice for running or workouts that keeps playing with the screen locked. Pick a scene such as a bar, restaurant, hotel reception, transport, shopping or emergencies, tap a phrase to hear it read aloud in Japanese, and watch the English subtitle appear under the Japanese and romaji. Recorded audio with an indigo cinema-style player with vermilion accents, starred favourites, normal, medium and spaced-out speeds and a play-the-whole-scene button.">
+<meta name="claude:search" content="A Japanese travel phrasebook app with spoken audio and English subtitles, plus word-by-word breakdowns, a building-blocks guide to common sentence patterns and particles, flashcards in both directions, word games (Word rain, Listen & pick, Build the sentence), and a hands-free listen-and-repeat mode, with a choice of a woman’s or a man’s voice for running or workouts that keeps playing with the screen locked. Pick a scene such as a bar, restaurant, hotel reception, transport, shopping or emergencies, tap a phrase to hear it read aloud in Japanese, and watch the English subtitle appear under the Japanese and romaji. Recorded audio with an indigo cinema-style player with vermilion accents, starred favourites, normal, medium and spaced-out speeds and a play-the-whole-scene button.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Shippori+Mincho+B1:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -233,6 +233,53 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </style>
 <section class="wrap fv" aria-label="Flashcards"><div id="fc"></div></section>
 
+
+<style>
+.gv{display:none;padding-top:16px;padding-bottom:40px}.gvv .gv{display:block}.gvv .stage,.gvv main{display:none}
+.gcards{display:grid;gap:8px;margin-bottom:16px}
+.gcards button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;min-height:60px;display:grid;gap:2px}
+.gcards button b{font-size:17px}.gcards button span{color:var(--soft);font-size:14px}
+.gcards button[aria-pressed=true]{border-color:var(--ai);box-shadow:inset 4px 0 0 var(--red);background:var(--bg)}
+.gbest{font-size:15px;margin:4px 0 12px;color:var(--soft)}.gbest b{color:var(--ink)}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.ghead b{font-size:20px}.ghead button{border:0;background:none;color:var(--soft);min-height:44px;padding:0 4px;font-size:14px;text-decoration:underline}
+.gtime{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}.gtime i{display:block;height:100%;background:var(--red);width:100%}
+.board{position:relative;height:clamp(250px,42vh,420px);background:var(--ai);border-radius:16px;overflow:hidden;touch-action:manipulation}
+.board::after{content:"";position:absolute;left:12px;right:12px;bottom:14px;border-top:3px dashed rgba(255,255,255,.55)}
+.board.hit{box-shadow:inset 0 0 0 4px var(--red)}
+.drop{position:absolute;top:0;max-width:70%;background:#fff;color:var(--ai);border-radius:10px 10px 10px 2px;padding:8px 12px;font-weight:700;font-size:17px;line-height:1.25;box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
+.drop.pop{transition:transform .2s,opacity .2s;transform:scale(1.15);opacity:0}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;min-height:52px;min-width:72px;display:grid;justify-items:center;align-content:center;gap:0}
+.tile .tj{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:19px}
+.tile .tr{font-size:13px;color:var(--soft)}
+.tile.ok{background:#1f8a4c;border-color:#1f8a4c;color:#fff}.tile.ok .tr{color:#dff5e7}
+.tile.bad{background:var(--red);border-color:var(--red);color:#fff;animation:shake .3s}.tile.bad .tr{color:#ffe1dc}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.gq{background:#0b1020;color:#fff;border-radius:18px;padding:22px 18px;text-align:center;display:grid;justify-items:center;gap:8px}
+.gq .fear{cursor:pointer;border:0;color:#fff;width:74px;height:74px;border-radius:50%;background:#1e2742;display:grid;place-items:center;margin:4px auto}
+.gq .gja{font-size:clamp(24px,6.5vw,34px);font-weight:800;line-height:1.25}
+.gq .gro{color:#aeb8d6;font-size:15px}
+.gq .gen{font-size:clamp(20px,5.4vw,26px);font-weight:700;line-height:1.25;text-wrap:balance}
+.gopts{display:grid;gap:8px;margin-top:12px}
+.gopts button{border:1px solid var(--line);background:var(--card);border-radius:14px;min-height:56px;padding:8px 14px;font-size:16px;text-align:left}
+.gopts button.ok{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.gopts button.bad{background:var(--red);border-color:var(--red);color:#fff}
+.gopts button:disabled{opacity:1}
+.ans{min-height:64px;border-bottom:3px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:8px 0;margin-top:14px;justify-content:center}
+.ans.ok .tile{background:#1f8a4c;border-color:#1f8a4c;color:#fff}.ans.ok .tile .tr{color:#dff5e7}
+.ans.bad{animation:shake .3s}.ans.bad .tile{border-color:var(--red)}
+.gmsg{text-align:center;min-height:1.6em;margin-top:10px;font-weight:700}
+.gmsg.ok{color:#1f8a4c}.gmsg.bad{color:var(--red)}
+.gnext{display:flex;gap:10px;margin-top:12px}
+.gnext button{flex:1;min-height:52px;border-radius:14px;font-size:16px;font-weight:700;border:1px solid var(--line);background:var(--card)}
+.gnext .ok{background:var(--ai);border-color:var(--ai);color:#fff}
+.gend{text-align:center;padding:24px 10px}.gend h2{font-size:28px;margin:0 0 4px}.gend .big{font-size:56px;font-weight:800;line-height:1.1;margin:6px 0}
+.gend p{color:var(--soft);margin:0 0 18px}.gend .nb{color:var(--red);font-weight:700}
+.gend .gnext{flex-direction:column;max-width:360px;margin:0 auto}
+</style>
+<section class="wrap gv" aria-label="Games"><div id="gm"></div></section>
+
 <style>
 .tools{display:flex;gap:8px;align-items:center;margin:8px 0 4px}
 .tools input{flex:1;font:inherit;font-size:16px;padding:0 14px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -402,7 +449,7 @@ const save=()=>{try{localStorage.setItem('jp-phr-st',JSON.stringify(st));localSt
 let cur=ALL[0],queue=[],timer=null,tick=null;
 
 function tabs(){
-  const t=[`<button class="tab" role="tab" data-sc="learn" aria-selected="${st.sc==='learn'}"><b>聴</b>Hands-free</button>`,`<button class="tab" role="tab" data-sc="pat" aria-selected="${st.sc==='pat'}"><b>型</b>Building blocks</button>`,`<button class="tab" role="tab" data-sc="fc" aria-selected="${st.sc==='fc'}"><b>札</b>Flashcards</button>`,...S.map(s=>`<button class="tab" role="tab" data-sc="${s.id}" aria-selected="${st.sc===s.id}"><b>${s.k}</b>${esc(s.name)}</button>`),
+  const t=[`<button class="tab" role="tab" data-sc="learn" aria-selected="${st.sc==='learn'}"><b>聴</b>Hands-free</button>`,`<button class="tab" role="tab" data-sc="pat" aria-selected="${st.sc==='pat'}"><b>型</b>Building blocks</button>`,`<button class="tab" role="tab" data-sc="fc" aria-selected="${st.sc==='fc'}"><b>札</b>Flashcards</button>`,`<button class="tab" role="tab" data-sc="game" aria-selected="${st.sc==='game'}"><b>遊</b>Games</button>`,...S.map(s=>`<button class="tab" role="tab" data-sc="${s.id}" aria-selected="${st.sc===s.id}"><b>${s.k}</b>${esc(s.name)}</button>`),
     `<button class="tab" role="tab" data-sc="fav" aria-selected="${st.sc==='fav'}"><b>★</b>Starred</button>`];
   $('tabs').innerHTML=t.join('');
 }
@@ -413,9 +460,11 @@ function items(){
   return ALL.filter(x=>x.sc===st.sc);
 }
 function render(){
-  document.body.classList.toggle('lv',st.sc==='learn');document.body.classList.toggle('pvv',st.sc==='pat');document.body.classList.toggle('fvv',st.sc==='fc');
+  document.body.classList.toggle('lv',st.sc==='learn');document.body.classList.toggle('pvv',st.sc==='pat');document.body.classList.toggle('fvv',st.sc==='fc');document.body.classList.toggle('gvv',st.sc==='game');if(st.sc!=='game'&&G.on)gStop();
   if(st.sc==='pat'){pats();return}
   if(st.sc==='fc'){if(!FC.on)fcSetup();return}
+  if(st.sc==='game'){if(!G.on)gSetup();return}
+  
   if(st.sc==='learn'){spdBtn();return}
   const q=$('q').value.trim(),list=items(),sc=S.find(s=>s.id===st.sc);
   $('sTitle').textContent=q?'Search results':st.sc==='fav'?'Starred':sc.name;
@@ -605,6 +654,121 @@ document.querySelector('.fv').addEventListener('click',e=>{const t=e.target;
   const g=t.closest('[data-fgrade]');if(g){fcGrade(g.dataset.fgrade==='1')}
 });
 document.querySelector('.fv').addEventListener('keydown',e=>{if(e.target.id==='fCard'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fcFlip()}});
+
+const GAMES=[['rain','Word rain','English meanings fall — tap the matching Japanese word before they land'],
+  ['pick','Listen & pick','Hear a phrase, choose what it means'],
+  ['build','Build the sentence','Tap the Japanese words into the right order']];
+let G={on:false};
+st.g=Object.assign({game:'rain',deck:'all',secs:'60'},st.g||{});
+let BEST={};try{BEST=JSON.parse(localStorage.getItem('jp-phr-best')||'{}')}catch(e){}
+const bestKey=()=>st.g.game+':'+st.g.deck+(st.g.game==='rain'?':'+st.g.secs:'');
+function saveBest(n){const k=bestKey();if(n>(BEST[k]||0)){BEST[k]=n;try{localStorage.setItem('jp-phr-best',JSON.stringify(BEST))}catch(e){}return true}return false}
+const gDeck=()=>st.g.deck==='all'?ALL:st.g.deck==='fav'?fav.map(i=>byId[i]).filter(Boolean):ALL.filter(x=>x.sc===st.g.deck);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function gWords(list){const m=new Map();(list||gDeck()).forEach(x=>(BD[x.id]||[]).forEach(c=>{if(!isPart(c)&&!m.has(c[0]))m.set(c[0],{ja:c[0],ro:c[1],en:c[2],w:c[3]})}));return [...m.values()]}
+const sayWord=w=>{const o=OFF.w[st.voice][w];if(o)clip('words'+VP()+'.mp3',o)};
+const sayPhrase=id=>clip('phrases'+VP()+'.mp3',OFF.p[st.voice][id]);
+const tileHtml=(t,attr)=>`<button class="tile" ${attr}><span class="tj">${esc(t.ja)}</span>${st.ro?`<span class="tr">${esc(t.ro)}</span>`:''}</button>`;
+function gStop(){if(G.raf)cancelAnimationFrame(G.raf);G={on:false}}
+function gSetup(){gStop();const g=st.g;
+  const opt=(k,v,l,sm)=>`<button data-gk="${k}" data-gv="${esc(v)}" aria-pressed="${String(g[k])===String(v)}">${esc(l)}${sm!=null?`<small>${esc(sm)}</small>`:''}</button>`;
+  const best=BEST[bestKey()];
+  $('gm').innerHTML=`<div class="fset"><h2>Games</h2><p>Quick games for any section. Your best score for each game and section is kept on this phone.</p>
+   <div class="gcards">${GAMES.map(x=>`<button data-gk="game" data-gv="${x[0]}" aria-pressed="${g.game===x[0]}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span></button>`).join('')}</div>
+   <div class="fgrp"><h3>Section</h3><div class="fopts">${fcDecks().map(d=>opt('deck',d[0],d[1])).join('')}</div></div>
+   ${g.game==='rain'?`<div class="fgrp"><h3>Time</h3><div class="fopts">${opt('secs','30','30 seconds')}${opt('secs','60','60 seconds')}</div></div>`:''}
+   <div class="gbest">${best?`Your best here: <b>${best}</b>`:'No score yet for this game and section'}</div>
+   <button class="fgo" data-gstart="1">Play</button></div>`;
+}
+function gHead(left,right){return `<div class="ghead"><span>${left}</span><span>${right}</span><button data-gquit="1">Stop</button></div>`}
+function gEnd(score,outOf,unit){gStop();const nb=saveBest(score),best=BEST[bestKey()]||score;
+  $('gm').innerHTML=`<div class="gend"><h2>${esc(GAMES.find(x=>x[0]===st.g.game)[1])}</h2><div class="big">${score}${outOf?` / ${outOf}`:''}</div>
+   <p>${esc(unit)}${nb?' · <span class="nb">New best!</span>':` · Best: ${best}`}</p>
+   <div class="gnext"><button class="ok" data-gstart="1">Play again</button><button data-gset="1">Change game or section</button></div></div>`;
+}
+function gMsg(text){$('gm').innerHTML=`<div class="gend"><p>${esc(text)}</p><div class="gnext"><button class="ok" data-gset="1">Back</button></div></div>`}
+
+/* ---- Word rain ---- */
+function rainStart(){const words=gWords();if(words.length<4)return gMsg('This section has too few words for Word rain — try another section or All sections.');
+  G={on:true,type:'rain',words,score:0,miss:0,wrong:0,drops:[],t0:performance.now(),dur:+st.g.secs*1000,last:-9999,tiles:shuf(words).slice(0,Math.min(8,words.length))};
+  $('gm').innerHTML=gHead('Score <b id="rS">0</b>','Missed <b id="rM">0</b>')+`<div class="gtime"><i id="rT"></i></div><div class="board" id="rB"></div><div class="tiles" id="rTi"></div>`;
+  rainTiles();G.raf=requestAnimationFrame(rainTick);
+}
+function rainTiles(){$('rTi').innerHTML=G.tiles.map((t,i)=>tileHtml(t,`data-ri="${i}"`)).join('')}
+function rainSpawn(now){const busy=new Set(G.drops.map(d=>d.t.ja));let cand=G.words.filter(w=>!busy.has(w.ja));if(!cand.length)return;
+  const t=cand[Math.floor(Math.random()*cand.length)];
+  if(!G.tiles.some(x=>x.ja===t.ja)){const free=G.tiles.map((x,i)=>i).filter(i=>!busy.has(G.tiles[i].ja));const i=free.length?free[Math.floor(Math.random()*free.length)]:0;G.tiles[i]=t;rainTiles()}
+  const el=document.createElement('div');el.className='drop';el.textContent=t.en;el.style.left=(4+Math.random()*30)+'%';$('rB').appendChild(el);
+  G.drops.push({t,el,born:now,fall:Math.max(4200,7600-G.score*140)});G.last=now;
+}
+function rainTick(now){if(!G.on||G.type!=='rain')return;const b=$('rB');if(!b)return;
+  const left=G.dur-(now-G.t0);$('rT').style.width=Math.max(0,left/G.dur*100)+'%';
+  if(left<=0)return gEnd(G.score,0,`${G.score} matched · ${G.miss} missed`);
+  if(now-G.last>Math.max(1000,2300-G.score*45)&&G.drops.length<3)rainSpawn(now);
+  const H=b.clientHeight-18;
+  for(const d of G.drops.slice()){const p=(now-d.born)/d.fall,h=d.el.offsetHeight;d.el.style.top=Math.min(p,1)*(H-h)+'px';
+    if(p>=1){d.el.remove();G.drops.splice(G.drops.indexOf(d),1);G.miss++;$('rM').textContent=G.miss;b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),250)}}
+  G.raf=requestAnimationFrame(rainTick);
+}
+function rainTap(i,el){const t=G.tiles[i];if(!t)return;const d=G.drops.find(x=>x.t.ja===t.ja);sayWord(t.w);
+  if(d){G.score++;$('rS').textContent=G.score;d.el.classList.add('pop');setTimeout(()=>d.el.remove(),200);G.drops.splice(G.drops.indexOf(d),1);
+    el.classList.add('ok');const busy=new Set(G.drops.map(x=>x.t.ja)),shown=new Set(G.tiles.map(x=>x.ja));
+    const fresh=G.words.filter(w=>!shown.has(w.ja));setTimeout(()=>{if(!G.on)return;if(fresh.length)G.tiles[i]=fresh[Math.floor(Math.random()*fresh.length)];rainTiles()},250)}
+  else{G.wrong++;el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),400)}
+}
+
+/* ---- Listen & pick ---- */
+function pickStart(){const d=gDeck();if(d.length<2)return gMsg('This section has too few phrases — try another section or All sections.');
+  G={on:true,type:'pick',deck:d,qs:shuf(d).slice(0,10),i:0,score:0};pickShow();
+}
+function pickShow(){const q=G.qs[G.i];let others=shuf(G.deck.filter(x=>x.en!==q.en));if(others.length<3)others=others.concat(shuf(ALL.filter(x=>x.en!==q.en&&!others.includes(x))));
+  G.opts=shuf([q,...others.slice(0,3)]);G.done=false;
+  $('gm').innerHTML=gHead(`Question ${G.i+1} of ${G.qs.length}`,`Score <b>${G.score}</b>`)+
+   `<div class="gq"><div class="fl" style="color:#aeb8d6;font-size:13px">What does it mean?</div><button class="fear" data-gplay="1" aria-label="Play again">${EAR.replace('<div class="fear">','').replace('</div>','')}</button><div id="pRev" style="min-height:3.4em"></div></div>
+   <div class="gopts">${G.opts.map((o,k)=>`<button data-po="${k}">${esc(o.en)}</button>`).join('')}</div><div class="gnext" id="pNx"></div>`;
+  sayPhrase(q.id);
+}
+function pickAnswer(k){if(G.done)return;G.done=true;const q=G.qs[G.i],ok=G.opts[k]===q,bs=document.querySelectorAll('[data-po]');
+  bs.forEach((b,j)=>{b.disabled=true;if(G.opts[j]===q)b.classList.add('ok');else if(j===k)b.classList.add('bad')});
+  if(ok)G.score++;$('pRev').innerHTML=`<div class="gja jp">${esc(q.ja)}</div>${st.ro?`<div class="gro">${esc(q.ro)}</div>`:''}`;
+  $('pNx').innerHTML=`<button class="ok" data-gnext="1">${G.i+1<G.qs.length?'Next':'See score'}</button>`;
+}
+
+/* ---- Build the sentence ---- */
+function buildStart(){let d=gDeck().filter(x=>(BD[x.id]||[]).length>=3);if(d.length<3)d=gDeck().filter(x=>(BD[x.id]||[]).length>=2);
+  if(!d.length)return gMsg('This section has no phrases long enough to build — try another section or All sections.');
+  G={on:true,type:'build',qs:shuf(d).slice(0,8),i:0,score:0};buildShow();
+}
+function buildShow(){const q=G.qs[G.i],ch=BD[q.id];let order=shuf(ch.map((c,k)=>k));
+  for(let n=0;n<5&&order.every((v,k)=>ch[v][0]===ch[k][0]);n++)order=shuf(order);
+  G.pool=order;G.ans=[];G.tries=0;G.solved=false;buildDraw();
+}
+function buildDraw(msg,cls){const q=G.qs[G.i],ch=BD[q.id];
+  $('gm').innerHTML=gHead(`Sentence ${G.i+1} of ${G.qs.length}`,`Score <b>${G.score}</b>`)+
+   `<div class="gq"><div class="fl" style="color:#aeb8d6;font-size:13px">Build this in Japanese</div><div class="gen">${esc(q.en)}</div></div>
+   <div class="ans${cls?' '+cls:''}" id="bA">${G.ans.map((k,p)=>tileHtml({ja:ch[k][0],ro:ch[k][1]},`data-ba="${p}"`)).join('')}</div>
+   <div class="gmsg ${cls||''}">${msg||''}</div>
+   <div class="tiles">${G.pool.map((k,p)=>tileHtml({ja:ch[k][0],ro:ch[k][1]},`data-bp="${p}"`)).join('')}</div>
+   <div class="gnext">${G.solved?`<button class="ok" data-gnext="1">${G.i+1<G.qs.length?'Next':'See score'}</button>`:G.tries?'<button data-bshow="1">Show answer</button>':''}</div>`;
+}
+function buildCheck(){const q=G.qs[G.i],ch=BD[q.id];const ok=G.ans.every((k,p)=>ch[k][0]===ch[p][0]);
+  if(ok){G.solved=true;if(!G.tries)G.score++;sayPhrase(q.id);buildDraw(G.tries?'Correct':'Correct first time!','ok')}
+  else{G.tries++;buildDraw('Not quite — tap a word to move it back','bad')}
+}
+
+document.querySelector('.gv').addEventListener('click',e=>{const t=e.target;
+  const o=t.closest('[data-gk]');if(o){st.g[o.dataset.gk]=o.dataset.gv;save();gSetup();return}
+  if(t.closest('[data-gstart]')){const f={rain:rainStart,pick:pickStart,build:buildStart}[st.g.game];f&&f();return}
+  if(t.closest('[data-gset]')||t.closest('[data-gquit]')){stopAll();gSetup();return}
+  const ri=t.closest('[data-ri]');if(ri&&G.type==='rain'){rainTap(+ri.dataset.ri,ri);return}
+  if(t.closest('[data-gplay]')&&G.type==='pick'){sayPhrase(G.qs[G.i].id);return}
+  const po=t.closest('[data-po]');if(po&&G.type==='pick'){pickAnswer(+po.dataset.po);return}
+  if(t.closest('[data-gnext]')){G.i++;if(G.i>=G.qs.length)return gEnd(G.score,G.qs.length,G.type==='pick'?'phrases understood':'sentences right first time');(G.type==='pick'?pickShow:buildShow)();return}
+  if(G.type==='build'&&!G.solved){const bp=t.closest('[data-bp]'),ba=t.closest('[data-ba]');
+    if(bp){const k=G.pool.splice(+bp.dataset.bp,1)[0];G.ans.push(k);const ch=BD[G.qs[G.i].id];sayWord(ch[k][3]);if(!G.pool.length)return buildCheck();return buildDraw()}
+    if(ba){const k=G.ans.splice(+ba.dataset.ba,1)[0];G.pool.push(k);return buildDraw()}
+    if(t.closest('[data-bshow]')){G.ans=BD[G.qs[G.i].id].map((c,k)=>k);G.pool=[];G.solved=true;sayPhrase(G.qs[G.i].id);return buildDraw('Here’s the right order','ok')}}
+});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;st.sc=b.dataset.sc;$('q').value='';save();tabs();render();b.scrollIntoView({inline:'nearest',block:'nearest'})});
 $('tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const b=[...$('tabs').children],i=b.findIndex(x=>x.dataset.sc===st.sc),n=b[(i+(e.key==='ArrowRight'?1:b.length-1))%b.length];n.click();n.focus()});
 $('list').addEventListener('click',e=>{
@@ -619,7 +783,7 @@ $('bAll').onclick=()=>{stopAll();const l=items();if(!l.length)return;queue=l.sli
 $('bSlow').onclick=()=>{st.speed={n:'d',d:'s',s:'n'}[sp()];save();render()};
 $('bRo').onclick=()=>{st.ro=!st.ro;save();render()};
 $('q').addEventListener('input',render);
-if(!S.some(s=>s.id===st.sc)&&st.sc!=='fav'&&st.sc!=='learn'&&st.sc!=='pat'&&st.sc!=='fc')st.sc='basics';
+if(!S.some(s=>s.id===st.sc)&&st.sc!=='fav'&&st.sc!=='learn'&&st.sc!=='pat'&&st.sc!=='fc'&&st.sc!=='game')st.sc='basics';
 tabs();show(ALL.find(x=>x.sc===st.sc)||ALL[0]);render();
 }
 </script>
