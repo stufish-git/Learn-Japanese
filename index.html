@@ -1298,9 +1298,12 @@ function srsWrong(id){if(!byId[id])return;SRS[id]={b:0,due:addD(1)};srsSave()}
 function srsRight(id){const s=SRS[id];if(!s||s.due>ymd(new Date()))return;s.b=Math.min(s.b+1,INT.length-1);s.due=addD(INT[s.b]);srsSave()}
 const srsDue=()=>Object.keys(SRS).filter(id=>byId[id]&&SRS[id].due<=ymd(new Date()));
 const srsCount=()=>Object.keys(SRS).filter(id=>byId[id]).length;
+const srsAll=()=>Object.keys(SRS).filter(id=>byId[id]);
+function srsNext(){const ids=srsAll();if(!ids.length)return null;const d=ids.map(i=>SRS[i].due).sort()[0];const n=ids.filter(i=>SRS[i].due===d).length;
+  const days=Math.round((new Date(d+'T00:00')-new Date(ymd(new Date())+'T00:00'))/864e5);return {n,when:days<=1?'tomorrow':`in ${days} days`}}
 function cHome(){CS={n:-1};const due=srsDue(),tot=srsCount(),nd=LESSONS.filter((l,i)=>DONE[i]).length;
-  $('cs').innerHTML=`<div class="rev"><div><b>${due.length?`Today’s review: ${due.length} phrase${due.length>1?'s':''}`:'Daily review'}</b><span>${due.length?'Phrases you missed, coming back at the right time.':tot?`Nothing due today · ${tot} phrase${tot>1?'s':''} in your review`:'Phrases you get wrong in lessons, flashcards and games will come back here.'}</span></div>
-   <button data-crev="1" ${due.length?'':'disabled'}>Review</button></div>
+  $('cs').innerHTML=`<div class="rev"><div><b>${due.length?`Today’s review: ${due.length} phrase${due.length>1?'s':''}`:'Daily review'}</b><span>${due.length?'Phrases you missed, coming back at the right time.':tot?(()=>{const nx=srsNext();return `Nothing due today · next review ${nx.when} (${nx.n} phrase${nx.n>1?'s':''})`})():'Phrases you get wrong in lessons, flashcards and games will come back here.'}</span></div>
+   <button data-crev="1" ${tot?'':'disabled'}>${due.length||!tot?'Review':'Practise anyway'}</button></div>
    <div class="fset"><h2>Course</h2><p>${LESSONS.length} short lessons from first words to full conversations — do them in order or jump to any one. ${nd?`<b>${nd} of ${LESSONS.length} done.</b>`:''}</p></div>
    <ul class="llist">${LESSONS.map((l,i)=>`<li class="${DONE[i]?'done':''}"><button data-cl="${i}"><span class="num">${DONE[i]?'✓':i+1}</span><span><b>${esc(l.t)}</b><small>${l.p.length} phrases${l.d!=null?' · dialogue':''}${DONE[i]?' · done':''}</small></span></button></li>`).join('')}</ul>`;
 }
@@ -1370,7 +1373,7 @@ const lSay=(id,k)=>{const sp=SPD[k]||SPD.n,o=OFF[sp[1]][st.voice][id];la.pause()
 function lK(){CS.heard=null;const s=CS.steps[CS.si],n={phrases:CS.ph,listen:CS.listen,build:CS.build,speak:CS.speak,price:CS.prices}[s].length;CS.k++;CS.done=false;CS.opts=null;CS.played=0;CS.pool=null;CS.msg='';CS.msgc='';if(CS.k>=n)lNextStep();else{lDraw()}}
 document.querySelector('.cv').addEventListener('click',e=>{const t=e.target;
   const ch=t.closest('[data-w]');if(ch){playWord(ch.dataset.w,ch);return}
-  if(t.closest('[data-crev]')){const ids=shuf(srsDue());if(!ids.length)return;st.sc='fc';save();tabs();render();fcStart(ids);window.scrollTo(0,0);return}
+  if(t.closest('[data-crev]')){const d=srsDue(),ids=shuf(d.length?d:srsAll());if(!ids.length)return;st.sc='fc';save();tabs();render();fcStart(ids);window.scrollTo(0,0);return}
   const cl=t.closest('[data-cl]');if(cl){lOpen(+cl.dataset.cl);return}
   const ln=t.closest('[data-lnum]');if(ln){lOpen(+ln.dataset.lnum);return}
   if(t.closest('[data-cback]')){lDlgStop();stopAll();cHome();window.scrollTo(0,0);return}
