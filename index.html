@@ -53,6 +53,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
 .tab b{font-family:"Shippori Mincho B1",serif;font-weight:800;margin-right:6px;color:var(--red)}
 </style>
+<div class="staff" id="staff" hidden role="dialog" aria-modal="true" aria-label="Show to staff">
+  <div class="sh-top"><div class="sh-ask">こちらをご覧ください</div><button class="sh-x" id="shX" aria-label="Close">✕</button></div>
+  <div class="sh-main" id="shMain"><p class="sh-ja" id="shJa" lang="ja"></p></div>
+  <div class="sh-me"><b id="shEn"></b><span id="shRo"></span></div>
+  <div class="sh-nav"><button id="shPrev" aria-label="Previous phrase">‹</button><button class="p" id="shPlay">▶ Play aloud</button><button id="shNext" aria-label="Next phrase">›</button></div>
+</div>
 <header class="top">
   <div class="wrap">
     <div class="hd">
@@ -97,7 +103,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <div class="ctl">
       <button class="main" id="bPlay"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z" fill="currentColor"/></svg><span>Play</span></button>
       <button id="bSlow" aria-pressed="false" aria-label="Change speed">Speed: Normal</button>
-      <button id="bAll">Play whole scene</button>
+      <button id="bAll">Play whole scene</button><button id="bShow"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Show staff</button>
       <button id="bRo" aria-pressed="true">Romaji</button><button id="bMic" class="mic" hidden>Say it</button><button id="bRec" class="mic" hidden>Record</button>
     </div>
     
@@ -162,7 +168,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
 
 <style>
-.ph{grid-template-columns:minmax(0,1fr) 44px 44px}
+.ph{grid-template-columns:minmax(0,1fr) 44px 44px 44px}
+.shb{border:0;background:none;width:44px;height:44px;border-radius:50%;color:var(--soft);display:grid;place-items:center}
+.staff{position:fixed;inset:0;z-index:100;background:#fffdf6;color:#14141c;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))}
+.staff[hidden]{display:none}
+.sh-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sh-ask{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:18px;color:#6b6457}
+.sh-x{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid #d8d2c4;background:#fff;color:#14141c;font-size:22px;line-height:1}
+.sh-main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px 0}
+.sh-ja{font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;font-weight:700;line-height:1.3;text-align:center;text-wrap:balance;margin:0}
+.sh-me{text-align:center;color:#6b6457;font-size:15px;border-top:1px dashed #d8d2c4;padding-top:10px}
+.sh-me b{display:block;color:#14141c;font-size:17px;font-weight:600}
+.sh-nav{display:flex;gap:8px;margin-top:12px}
+.sh-nav button{flex:1;min-height:52px;border-radius:14px;font-size:16px;font-weight:700;border:1px solid #d8d2c4;background:#fff;color:#14141c}
+.sh-nav button.p{background:var(--ai);border-color:var(--ai);color:#fff;flex:1.4}
+.sh-nav button:disabled{opacity:.35}
 .wbtn{border:0;background:none;width:44px;height:44px;border-radius:50%;color:var(--soft);font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:17px}
 .wbtn[aria-expanded=true]{background:var(--red);color:#fff}
 .bd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:2px 4px 14px}
@@ -378,7 +398,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .sc-h h2{margin:0;font-size:22px;line-height:1.1}
 .sc-h p{margin:0;color:var(--soft);font-size:14px}
 .list{list-style:none;margin:0 0 40px;padding:0}
-.ph{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:4px;border-bottom:1px solid var(--line);align-items:center}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 44px;gap:2px;border-bottom:1px solid var(--line);align-items:center}
 .ph>button.say{text-align:left;border:0;background:none;padding:12px 4px;min-height:60px;display:grid;gap:2px;border-radius:10px}
 .ph>button.say:hover{background:var(--card)}
 .ph.playing>button.say{background:var(--card);box-shadow:inset 4px 0 0 var(--red)}
@@ -576,7 +596,7 @@ function render(){
   $('list').innerHTML=list.length?list.map(x=>`<li class="ph${cur&&cur.id===x.id&&speaking()?' playing':''}" data-id="${x.id}">
     <button class="say" data-id="${x.id}" aria-label="Play: ${esc(x.en)}"><span class="en">${esc(x.en)}${x.h?'<span class="tag">You’ll hear</span>':''}</span>
     <span class="j">${esc(x.ja)}</span><span class="r">${esc(x.ro)}</span>${x.tip?`<span class="tip">${esc(x.tip)}</span>`:''}</button>
-    <button class="wbtn" data-wd="${x.id}" aria-expanded="${openW.has(x.id)}" aria-label="Word by word">語</button>
+    <button class="shb" data-show="${x.id}" aria-label="Show to staff: ${esc(x.en)}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button class="wbtn" data-wd="${x.id}" aria-expanded="${openW.has(x.id)}" aria-label="Word by word">語</button>
     <button class="star" data-fav="${x.id}" aria-pressed="${fav.includes(x.id)}" aria-label="Star phrase">${fav.includes(x.id)?'★':'☆'}</button>${openW.has(x.id)?bdHtml(x.id):''}</li>`).join('')
     :`<li class="empty">${st.sc==='fav'&&!q?'No starred phrases yet — tap ☆ next to any phrase to keep it here.':'No phrases match that search.'}</li>`;
   document.body.classList.toggle('hide-ro',!st.ro);
@@ -1360,6 +1380,7 @@ $('tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='Arrow
 $('list').addEventListener('click',e=>{
   const f=e.target.closest('[data-fav]');
   if(f){const id=f.dataset.fav;fav=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];save();render();return}
+  const sh=e.target.closest('[data-show]');if(sh){showStaff(sh.dataset.show);return}
   const wb=e.target.closest('[data-wd]');if(wb){const id=wb.dataset.wd;openW.has(id)?openW.delete(id):openW.add(id);render();return}
   const ch=e.target.closest('[data-w]');if(ch){playWord(ch.dataset.w,ch);return}
   const b=e.target.closest('.say');if(b){queue=[];clearTimeout(timer);play(byId[b.dataset.id])}
@@ -1368,6 +1389,31 @@ $('bPlay').onclick=()=>{if(speaking()||queue.length){stopAll();return}play(cur)}
 $('bAll').onclick=()=>{stopAll();const l=items();if(!l.length)return;queue=l.slice(1);play(l[0])};
 $('bSlow').onclick=()=>{st.speed={n:'d',d:'s',s:'n'}[sp()];save();render()};
 $('bRo').onclick=()=>{st.ro=!st.ro;save();render()};
+/* Show-staff mode: full-screen card with big Japanese to show to someone */
+const SHW={list:[],i:0,lock:null,open:false};
+function shFit(){const box=$('shMain'),el=$('shJa');let fs=Math.min(innerWidth*.17,innerHeight*.16,150);el.style.fontSize=fs+'px';
+  for(let n=0;n<40&&fs>16&&(el.scrollHeight>box.clientHeight-8||el.scrollWidth>box.clientWidth);n++){fs*=.92;el.style.fontSize=fs+'px'}}
+function shDraw(){const x=SHW.list[SHW.i];if(!x)return;$('shJa').textContent=x.ja;$('shEn').textContent=x.en;$('shRo').textContent=x.ro;
+  $('shPrev').disabled=SHW.i<=0;$('shNext').disabled=SHW.i>=SHW.list.length-1;requestAnimationFrame(shFit)}
+function showStaff(id){const l=items();SHW.list=l.some(x=>x.id===id)?l:[byId[id]];SHW.i=Math.max(0,SHW.list.findIndex(x=>x.id===id));
+  stopAll();$('staff').hidden=false;SHW.open=true;document.body.style.overflow='hidden';
+  try{history.pushState({staff:1},'')}catch(e){}
+  try{const d=document.documentElement;if(d.requestFullscreen&&window.top===window.self)d.requestFullscreen().catch(()=>{})}catch(e){}
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>SHW.lock=l).catch(()=>{})}catch(e){}
+  shDraw();$('shX').focus()}
+function shHide(){if(!SHW.open)return;SHW.open=false;stopAll();$('staff').hidden=true;document.body.style.overflow='';
+  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+  try{SHW.lock&&SHW.lock.release()}catch(e){}SHW.lock=null}
+$('shX').onclick=()=>{if(history.state&&history.state.staff){try{history.back();return}catch(e){}}shHide()};
+addEventListener('popstate',()=>{if(SHW.open)shHide()});
+$('shPrev').onclick=()=>{if(SHW.i>0){SHW.i--;stopAll();shDraw()}};
+$('shNext').onclick=()=>{if(SHW.i<SHW.list.length-1){SHW.i++;stopAll();shDraw()}};
+$('shPlay').onclick=()=>{const x=SHW.list[SHW.i];if(x)sayPhrase(x.id)};
+addEventListener('resize',()=>{if(SHW.open)shFit()});
+document.addEventListener('visibilitychange',()=>{if(SHW.open&&document.visibilityState==='visible'&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>SHW.lock=l).catch(()=>{})});
+$('bShow').onclick=()=>{if(cur)showStaff(cur.id)};
+document.addEventListener('keydown',e=>{if(SHW.open&&e.key==='Escape')$('shX').click()});
+
 $('q').addEventListener('input',render);
 if(!S.some(s=>s.id===st.sc)&&st.sc!=='fav'&&st.sc!=='learn'&&st.sc!=='pat'&&st.sc!=='fc'&&st.sc!=='game'&&st.sc!=='dlg'&&st.sc!=='course')st.sc='basics';
 tabs();show(ALL.find(x=>x.sc===st.sc)||ALL[0]);render();
