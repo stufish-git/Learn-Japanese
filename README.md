@@ -2,6 +2,8 @@
 
 An installable web app (PWA) for learning essential Japanese travel phrases: numbers, bar, restaurant, hotel, getting around, shopping, convenience store and emergencies.
 
+- Course: 17 short lessons (all unlocked), each with an intro, a culture note, new words, the phrases, a listening check, a build-the-sentence puzzle, a speaking turn and, where there is one, a dialogue.
+- Daily review: phrases you get wrong in lessons, flashcards and games come back after 1, 3, 7, 14 and 30 days (stored on the phone).
 - Tap a phrase to hear it, with Japanese, romaji and English subtitles; Slow mode for a slower recording.
 - 語 on each phrase shows it word by word; tap a word to hear it alone.
 - Building blocks: the sentence patterns and particles behind the phrases.
