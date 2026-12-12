@@ -1,5 +1,5 @@
 // Service worker: keeps the app and its audio on the phone so it works offline.
-const CORE = 'jp-core-v12';      // the app itself: page, icons, track lists, word audio
+const CORE = 'jp-core-v13';      // the app itself: page, icons, track lists, word audio
 const MEDIA = 'jp-media-v4';       // phrase and session audio (filled on use or by "Save for offline")
 const CORE_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'apple-touch-icon.png', 'learn/tracks.json', 'learn-m/tracks.json'];
