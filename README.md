@@ -33,6 +33,10 @@ Open the GitHub Pages address in Safari → Share → Add to Home Screen. Open t
 Audio generated with the Kokoro-82M text-to-speech model (voices jf_alpha, jm_kumo, bf_emma, bm_george).
 When changing `index.html`, bump `CORE` in `sw.js` so installed copies update. When any audio changes, also bump `AV` in `index.html` (every audio address carries `?v=AV`, so phones fetch the new file instead of a stale copy) and `MEDIA` in `sw.js` (with the matching name in `index.html`) to clear old saved audio.
 
+## Hands-free note
+
+The hands-free tracks were built before the newest phrases (introductions, “you’re welcome”, itadakimasu, good night, chotto matte and a few others), so those phrases are not in them yet.
+
 ## About, privacy and credits
 
 The app is free, with no ads, account or tracking. The **About** button in the header shows this information in the app.
