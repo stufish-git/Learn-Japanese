@@ -17,7 +17,7 @@ Open the GitHub Pages address in Safari → Share → Add to Home Screen. Open t
 - `index.html` — the whole app (HTML, CSS, JS in one file)
 - `sw.js` — service worker: caches the app and audio for offline use
 - `manifest.webmanifest`, `icon-*.png` — install name and icons
-- `phrases.mp3`, `phrases-md.mp3`, `phrases-s.mp3` (woman) and `phrases-m.mp3`, `phrases-m-md.mp3`, `phrases-m-s.mp3` (man) — every phrase in one file per voice and speed (normal, medium 0.8×, slow 0.6×)
+- `phrases.mp3`, `phrases-md.mp3`, `phrases-sp.mp3` (woman) and `phrases-m.mp3`, `phrases-m-md.mp3`, `phrases-m-sp.mp3` (man) — every phrase in one file per voice and speed: normal, medium (0.8×) and spaced (word by word with short gaps, built from the word recordings)
 - `words.mp3`, `words-m.mp3` — every single word in one file; start/length offsets for both are in `index.html` (`OFF`)
 - `learn/`, `learn-m/` — hands-free session tracks and `tracks.json` subtitle timings
 
