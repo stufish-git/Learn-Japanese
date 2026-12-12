@@ -292,11 +292,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .dctl{display:grid;gap:10px;margin-bottom:12px}
 .dctl .fopts button{min-height:40px;font-size:14px;padding:0 12px}
 .cmx{position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0 8px;margin-bottom:4px}
-.cmp{max-width:min(100%,calc(36vh * 1.25));margin:0 auto;border:3px solid #1b1b22;border-radius:6px;overflow:hidden;background:#fff;box-shadow:4px 4px 0 rgba(0,0,0,.22)}
-.cmp svg{display:block;width:100%;height:auto}
-.cmp.go{animation:cmIn .35s ease-out}
+.cpn{max-width:min(100%,calc(36vh * 1.25));margin:0 auto;border:3px solid #1b1b22;border-radius:6px;overflow:hidden;background:#fff;box-shadow:4px 4px 0 rgba(0,0,0,.22)}
+.cpn svg{display:block;width:100%;height:auto}
+.cmc{background:#fffbe8;color:#1b1b22;border-top:3px solid #1b1b22;text-align:center;padding:6px 10px;font-size:16px;font-weight:600;line-height:1.3}
+.cmc.y{color:#8a3b12}
+.cpn.go{animation:cmIn .35s ease-out}
 @keyframes cmIn{from{opacity:.25;transform:translateX(16px) scale(.97)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.cmp.go{animation:none}}
+@media (prefers-reduced-motion:reduce){.cpn.go{animation:none}}
 .dchat{background:var(--ai);border-radius:18px;padding:16px 12px;display:grid;gap:10px}
 .bub{max-width:86%;border-radius:16px;padding:10px 14px;background:#fff;color:#141a2b;cursor:pointer;justify-self:start;border-bottom-left-radius:4px;box-shadow:0 6px 16px -10px rgba(0,0,0,.6)}
 .bub.y{justify-self:end;background:#e9edfb;border-bottom-left-radius:16px;border-bottom-right-radius:4px}
@@ -313,6 +315,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .bub .chip .cj{font-size:15px}.bub .chip .ce{font-size:12px;color:#5b6378}
 .dplay{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:2}
 .dplay button{flex:1;min-height:52px;border-radius:14px;font-size:16px;font-weight:700;border:1px solid var(--ai);background:var(--ai);color:#fff}
+.dplay button.sec{background:var(--card);color:var(--ai)}
 .dhint{color:var(--soft);font-size:14px;margin:0}
 </style>
 <section class="wrap dv" aria-label="Dialogues"><div id="dl"></div></section>
@@ -1075,9 +1078,10 @@ return {svg};
 let CMK='';
 function cmHtml(d,k,hide){if(typeof CM==='undefined'||!CMX[d])return '';const y=dVoice('y'),s=dVoice('s'),key=[d,k,hide?1:0,y,s].join('.'),go=key!==CMK;CMK=key;
   let svg='';try{svg=CM.svg(d,k,{hideYou:hide,youGender:y,staffGender:s})}catch(e){return ''}
-  return `<div class="cmx"><div class="cmp${go?' go':''}">${svg}</div></div>`}
+  const L=DLG[d].lines[k]||DLG[d].lines[0],cap=hide?`<div class="cmc y">Your turn: ${esc(L.en)}</div>`:`<div class="cmc">${esc(L.ro)}</div>`;
+  return `<div class="cmx"><div class="cpn${go?' go':''}">${svg}${cap}</div></div>`}
 st.dlg=Object.assign({mode:'listen',speed:'n',swap:false,en:true,pic:true},st.dlg||{});
-let DS={i:-1,on:false,cur:-1,pk:0,tok:0,open:new Set(),shown:new Set()};
+let DS={i:-1,on:false,cur:-1,pk:0,ps:-1,tok:0,open:new Set(),shown:new Set()};
 const DSPD={n:['','dp'],d:['-md','dd'],s:['-sp','dx']};
 const dVoice=w=>((w==='s')!==st.dlg.swap)?'f':'m';
 function dList(){dStop();DS.i=-1;
@@ -1100,9 +1104,10 @@ function dDraw(){const D=DLG[DS.i],d=st.dlg;if(DS.cur>=0)DS.pk=DS.cur;const pl=D
     <div class="fopts">${opt('speed','n','Normal')}${opt('speed','d','Medium')}${opt('speed','s','Spaced')}<button data-dt="swap" aria-pressed="${d.swap}">Swap voices</button><button data-dt="en" aria-pressed="${d.en}">English</button><button data-dt="pic" aria-pressed="${d.pic}">Pictures</button></div>
     <p class="dhint">${d.mode==='listen'?'Plays the whole conversation.':d.mode==='repeat'?'Pauses after every line so you can repeat it out loud.':'Your lines show in English only — say them in the gap, then hear the answer.'} Tap any line to hear it.</p></div>
    ${d.pic?cmHtml(DS.i,DS.pk,d.mode==='role'&&pl.w==='y'&&!DS.shown.has(DS.pk)):''}<div class="dchat" id="dchat">${D.lines.map(dBub).join('')}</div>
-   <div class="dplay"><button data-dplay="1">${DS.on?'■ Stop':'▶ Play'}</button></div>`;
+   <div class="dplay">${DS.on?'<button data-dplay="pause">❚❚ Pause</button><button class="sec" data-dplay="stop">■ Stop</button>':DS.ps>=0?'<button data-dplay="resume">▶ Resume</button><button class="sec" data-dplay="start">⏮ From start</button>':'<button data-dplay="start">▶ Play</button>'}</div>`;
 }
-function dStop(){DS.on=false;DS.tok++;DS.cur=-1;DS.turn=false;clearTimeout(DS.t);stopAll()}
+function dPause(){DS.ps=DS.cur>=0?DS.cur:DS.pk;DS.on=false;DS.tok++;DS.turn=false;clearTimeout(DS.t);stopAll()}
+function dStop(){DS.ps=-1;DS.on=false;DS.tok++;DS.cur=-1;DS.turn=false;clearTimeout(DS.t);stopAll()}
 function dLine(k,cb){const L=DLG[DS.i].lines[k],v=dVoice(L.w),s=L.sp?DSPD.s:(DSPD[st.dlg.speed]||DSPD.n),o=DOFF[s[1]][v][L.a];
   la.pause();clip('dlg'+(v==='m'?'-m':'')+s[0]+'.mp3',o,null,err=>{cb&&cb(o[1])});return o[1];
 }
@@ -1125,7 +1130,11 @@ document.querySelector('.dv').addEventListener('click',e=>{const t=e.target;
   const dk=t.closest('[data-dk]');if(dk){st.dlg[dk.dataset.dk]=dk.dataset.dv;save();dStop();if(dk.dataset.dk==='mode')DS.shown=new Set();dDraw();return}
   const dt=t.closest('[data-dt]');if(dt){st.dlg[dt.dataset.dt]=!st.dlg[dt.dataset.dt];save();dStop();dDraw();return}
   const dw=t.closest('[data-dw]');if(dw){const k=+dw.dataset.dw;DS.open.has(k)?DS.open.delete(k):DS.open.add(k);dDraw();return}
-  if(t.closest('[data-dplay]')){if(DS.on){dStop();dDraw();return}DS.on=true;DS.tok++;if(st.dlg.mode==='role')DS.shown=new Set();dRun(0);return}
+  const dpb=t.closest('[data-dplay]');if(dpb){const a=dpb.dataset.dplay;
+    if(a==='pause'){dPause();dDraw();return}
+    if(a==='stop'){dStop();dDraw();return}
+    if(a==='resume'){const k=DS.ps;DS.ps=-1;DS.on=true;DS.tok++;dRun(k);return}
+    dStop();DS.on=true;DS.tok++;if(st.dlg.mode==='role')DS.shown=new Set();dRun(0);return}
   const b=t.closest('[data-dl]');if(b){const k=+b.dataset.dl;dStop();if(st.dlg.mode==='role')DS.shown.add(k);DS.cur=k;dDraw();dLine(k,()=>{DS.cur=-1;dDraw()})}
 });
 
@@ -1150,7 +1159,7 @@ function cHome(){CS={n:-1};const due=srsDue(),tot=srsCount(),nd=LESSONS.filter((
 function lOpen(n){const L=LESSONS[n],ph=L.p.filter(id=>byId[id]);
   const steps=['intro'];if(L.d!=null)steps.push('preview');steps.push('words','phrases','listen');if(L.x==='price')steps.push('price');const bl=shuf(ph.filter(id=>(BD[id]||[]).length>=2)).slice(0,2);if(bl.length)steps.push('build');steps.push('speak');if(L.d!=null)steps.push('refresh');steps.push('done');
   CS={n,L,ph,steps,si:0,k:0,right:0,total:0,miss:new Set(),listen:shuf(ph).slice(0,4),prices:shuf(PRICES.filter(p=>p<=5000)).slice(0,4),build:bl,speak:shuf(ph.filter(id=>!byId[id].h)).slice(0,3)};
-  if(!CS.speak.length)CS.speak=shuf(ph).slice(0,3);CS.dl={cur:-1,pk:0,on:false,tok:0,shown:new Set(),t:0};CMK='';lDraw();window.scrollTo(0,0);
+  if(!CS.speak.length)CS.speak=shuf(ph).slice(0,3);CS.dl={cur:-1,pk:0,ps:-1,on:false,tok:0,shown:new Set(),t:0};CMK='';lDraw();window.scrollTo(0,0);
 }
 const STEPNAME={preview:'What you’ll learn',refresh:'Refresh',price:'Price check',intro:'Introduction',words:'New words',phrases:'The phrases',listen:'Listening check',build:'Build it',speak:'Your turn',dialogue:'Dialogue',done:'Finished'};
 function lWords(){const m=new Map();CS.ph.forEach(id=>(BD[id]||[]).forEach(c=>{if(!isPart(c)&&!m.has(c[0]))m.set(c[0],c)}));return [...m.values()].slice(0,14)}
@@ -1163,7 +1172,9 @@ function lDlgHtml(role){const D=DLG[CS.L.d],S=CS.dl;if(S.cur>=0)S.pk=S.cur;const
 }
 function lDlgLine(k,cb){const L=DLG[CS.L.d].lines[k],v=dVoice(L.w),key=L.sp?'dx':'dp',o=DOFF[key][v][L.a];la.pause();
   clip('dlg'+(v==='m'?'-m':'')+(L.sp?'-sp':'')+'.mp3',o,null,()=>cb&&cb(o[1]));}
-function lDlgStop(){const S=CS.dl;if(!S)return;S.on=false;S.tok++;S.cur=-1;clearTimeout(S.t);stopAll()}
+function lDlgPause(){const S=CS.dl;S.ps=S.cur>=0?S.cur:(S.pk||0);S.on=false;S.tok++;clearTimeout(S.t);stopAll()}
+function lDlgBtns(lbl){const S=CS.dl;return S.on?'<button data-ldp="pause">❚❚ Pause</button><button data-ldp="stop">■ Stop</button>':S.ps>=0?'<button data-ldp="resume">▶ Resume</button><button data-ldp="start">⏮ Restart</button>':`<button data-ldp="start">${lbl}</button>`}
+function lDlgStop(){const S=CS.dl;if(!S)return;S.ps=-1;S.on=false;S.tok++;S.cur=-1;clearTimeout(S.t);stopAll()}
 function lDlgRun(k,role){const S=CS.dl,tok=S.tok,D=DLG[CS.L.d];if(!S.on||tok!==S.tok)return;
   if(k>=D.lines.length){S.on=false;S.cur=-1;lDraw();return}
   const L=D.lines[k];S.cur=k;const next=ms=>{S.t=setTimeout(()=>{if(tok===S.tok)lDlgRun(k+1,role)},ms)};
@@ -1197,9 +1208,9 @@ function lDraw(){const s=CS.steps[CS.si],L=CS.L;let body='',btns='';
     body=`<p class="fhint" style="margin:0 0 10px">${CS.k+1} of ${CS.speak.length} — say it in Japanese, then check.</p><div class="fcard" style="cursor:default">${CS.done?`<div class="fl">Answer</div><div class="fbig jp">${esc(q.ja)}</div>${st.ro?`<div class="fro">${esc(q.ro)}</div>`:''}<div class="ftip">${esc(q.en)}</div>${checkHtml(CS.heard)}`:`<div class="fl">Say it in Japanese</div><div class="fen">${esc(q.en)}</div>`}</div>`;
     btns=CS.done?'<button class="ag" data-lg="0">Again</button><button class="ok" data-lg="1">Got it</button>':micBtn('data-lmic="1"')+'<button class="ok" data-lreveal="1">Show answer</button>'}
   else if(s==='preview'){body=`<div class="lintro"><p>Here’s the conversation you’ll be able to have by the end of this lesson. Just listen — don’t worry if you don’t catch it all yet.</p></div>`+lDlgHtml(false);
-    btns=`<button data-ldp="1">${CS.dl.on?'■ Stop':'▶ Play conversation'}</button><button class="ok" data-lnext="1">Start the lesson</button>`}
+    btns=`${lDlgBtns('▶ Play conversation')}<button class="ok" data-lnext="1">Start the lesson</button>`}
   else if(s==='refresh'){body=`<div class="lintro"><p>Now it’s your turn. Your lines show in English — say them in Japanese in the gap, then hear the answer. Tap any line to hear it.</p></div>`+lDlgHtml(true);
-    btns=`<button data-ldp="1">${CS.dl.on?'■ Stop':'▶ Start role-play'}</button><button class="ok" data-lnext="1">Finish lesson</button>`}
+    btns=`${lDlgBtns('▶ Start role-play')}<button class="ok" data-lnext="1">Finish lesson</button>`}
   else if(s==='dialogue'){const D=DLG[L.d];body=`<div class="lintro"><p>Put it all together in a real conversation: <b>${esc(D.title)}</b>.</p><p>Try it in Role-play mode — your lines appear in English, and you say them in Japanese before you hear the answer.</p></div>`;
     btns=`<button data-lfin="1">Finish lesson</button><button class="ok" data-ldlg="${L.d}">Open the dialogue</button>`}
   else if(s==='done'){const m=CS.miss.size;body=`<div class="gend"><h2>Lesson complete</h2><div class="big">${CS.right} / ${CS.total}</div><p>${m?`${m} phrase${m>1?'s':''} added to your Daily review`:'Nothing to review — well done'}</p></div>`;
@@ -1216,7 +1227,11 @@ document.querySelector('.cv').addEventListener('click',e=>{const t=e.target;
   const ln=t.closest('[data-lnum]');if(ln){lOpen(+ln.dataset.lnum);return}
   if(t.closest('[data-cback]')){lDlgStop();stopAll();cHome();window.scrollTo(0,0);return}
   if(t.closest('[data-lnext]')){lNextStep();return}
-  const ldp=t.closest('[data-ldp]');if(ldp){const S=CS.dl;if(S.on){lDlgStop();lDraw();return}S.on=true;S.tok++;const role=CS.steps[CS.si]==='refresh';if(role)S.shown=new Set();lDlgRun(0,role);return}
+  const ldp=t.closest('[data-ldp]');if(ldp){const S=CS.dl,a=ldp.dataset.ldp,role=CS.steps[CS.si]==='refresh';
+    if(a==='pause'){lDlgPause();lDraw();return}
+    if(a==='stop'){lDlgStop();lDraw();return}
+    if(a==='resume'){const k=S.ps;S.ps=-1;S.on=true;S.tok++;lDlgRun(k,role);return}
+    lDlgStop();S.on=true;S.tok++;if(role)S.shown=new Set();lDlgRun(0,role);return}
   const ldl=t.closest('[data-ldl]');if(ldl){lDlgStop();const k=+ldl.dataset.ldl;if(CS.steps[CS.si]==='refresh')CS.dl.shown.add(k);CS.dl.cur=k;lDraw();lDlgLine(k,()=>{CS.dl.cur=-1;lDraw()});return}
   const lw=t.closest('[data-lw]');if(lw){sayWord(lw.dataset.lw);return}
   const lp=t.closest('[data-lp]');if(lp){lSay(CS.ph[CS.k],lp.dataset.lp);return}
