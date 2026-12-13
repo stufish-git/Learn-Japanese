@@ -194,7 +194,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <li>Start a session, then lock your phone — it keeps playing and shows play/pause and skip on the lock screen.</li>
     <li>If it stops when the screen locks, open this page in Safari or Chrome instead of inside the Claude app, or play the MP3 files saved to your phone.</li>
     <li>Say each phrase out loud in the “Your turn” gap — speaking it fixes it far better than just listening.</li>
-    <li>The Workout plays all three mixes back to back (about 52 minutes) and then starts again; your place is remembered.</li>
   </ul>
 </section>
 
@@ -791,11 +790,10 @@ function ltracks(){
   const mixes=TR.filter(t=>t.group==='mix'),exs=TR.filter(t=>t.group==='explained'),tot=mixes.reduce((a,t)=>a+t.dur,0),etot=exs.reduce((a,t)=>a+t.dur,0);
   const cur=wk||(lt&&lt.id);
   const row=t=>`<li><button data-t="${esc(t.id)}" aria-current="${cur===t.id}"><span><b>${esc(t.name)}</b><small>${t.cues.length} phrases${t.group==='mix'?', all sections, random order':t.group==='explained'?', each word explained':', random order'}</small></span><span class="d">${fmt(t.dur)}</span></button></li>`;
-  $('trk').innerHTML=(mixes.length?`<li><button class="wk" data-t="workout" aria-current="${cur==='workout'}"><span><b>Workout — all phrases</b><small>All 7 sections, random order, 3 mixes back to back, then repeats</small></span><span class="d">${Math.round(tot/60)} min</span></button></li>`:'')+
+  $('trk').innerHTML=
    (exs.length?`<li><button class="wk" data-t="explained" aria-current="${cur==='explained'}"><span><b>Explained — all sections</b><small>Every phrase broken into words with meanings — best for a first listen</small></span><span class="d">${Math.round(etot/60)} min</span></button></li>`:'')+
    '<li class="lh">Explained, by section</li>'+exs.map(row).join('')+
-   '<li class="lh">Practice, by section</li>'+TR.filter(t=>t.group==='section').map(row).join('')+
-   '<li class="lh">Single mixes</li>'+mixes.map(row).join('');
+   '<li class="lh">Practice, by section</li>'+TR.filter(t=>t.group==='section').map(row).join('');
 }
 function cueAt(tm){if(!lt)return null;let c=null;for(const x of lt.cues){if(x.t<=tm+.05)c=x;else break}return c}
 let lastCue=null;
@@ -820,7 +818,7 @@ la.onended=()=>{if(AC.on){acEnd();return}if(HF.on){hfNext();return}if(!wk){$('lS
 la.onerror=()=>{$('lStg').textContent='Couldn’t load this session — check your connection'};
 function jump(dir){if(AC.on){acJump(dir);return}if(HF.on){hfJump(dir);return}if(!lt)return;const tm=la.currentTime,cs=lt.cues;let i=cs.indexOf(cueAt(tm));
   if(dir<0&&i>=0&&tm-cs[i].t>3)i++;const n=cs[Math.max(0,Math.min(cs.length-1,i+dir))];if(n)la.currentTime=n.t+.01;lsync()}
-$('lPlay').onclick=()=>{if(!lt&&!HF.on&&!AC.on){const m=TR.find(t=>t.group==='mix');if(!m)return;wk='workout';lload(m)}la.paused?lplay():la.pause()};
+$('lPlay').onclick=()=>{if(!lt&&!HF.on&&!AC.on){hfStart();return}la.paused?lplay():la.pause()};
 $('lPrev').onclick=()=>jump(-1);$('lNext').onclick=()=>jump(1);
 $('lBar').onclick=e=>{if(!lt||!la.duration)return;const r=e.currentTarget.getBoundingClientRect();la.currentTime=(e.clientX-r.left)/r.width*la.duration};
 $('trk').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const id=b.dataset.t;if(HF.on){HF.on=false;hfSetup()}if(AC.on){AC.on=false;acList()}
@@ -831,9 +829,9 @@ if('mediaSession' in navigator){const ms=navigator.mediaSession,on=(a,f)=>{try{m
   on('play',()=>{if(la.paused)lplay()});on('pause',()=>{if(la.paused)lplay();else la.pause()});on('nexttrack',()=>jump(1));on('previoustrack',()=>jump(-1));
   on('seekforward',()=>jump(1));on('seekbackward',()=>jump(-1))}
 function loadTracks(fresh){
-  if(AC&&AC.on){fetch(av('learn'+VP()+'/tracks.json')).then(r=>r.json()).then(j=>{TR=j;ltracks();setTimeout(()=>typeof offCheck==='function'&&offCheck(),0)}).catch(()=>{});return}
+  if(AC&&AC.on){fetch(av('learn'+VP()+'/tracks.json')).then(r=>r.json()).then(j=>{TR=j.filter(t=>t.group!=='mix');ltracks();setTimeout(()=>typeof offCheck==='function'&&offCheck(),0)}).catch(()=>{});return}
   la.pause();
-  fetch(av('learn'+VP()+'/tracks.json')).then(r=>r.json()).then(j=>{TR=j;
+  fetch(av('learn'+VP()+'/tracks.json')).then(r=>r.json()).then(j=>{TR=j.filter(t=>t.group!=='mix');
     const keep=fresh?(lt&&lt.id):lsave.track,at=fresh?la.currentTime:lsave.time;
     lt=null;const t=TR.find(x=>x.id===keep);
     if(t){if(!fresh)wk=lsave.wk===true?'workout':(lsave.wk||false);lload(t,at);$('lStg').textContent='Paused — tap play to resume'}else ltracks();
