@@ -7,7 +7,7 @@ An installable web app (PWA) for learning essential Japanese travel phrases: num
 - Tap a phrase to hear it, with Japanese, romaji and English subtitles; Slow mode for a slower recording.
 - 語 on each phrase shows it word by word; tap a word to hear it alone.
 - Building blocks: the sentence patterns and particles behind the phrases.
-- Hands-free: listen-and-repeat sessions (English → Japanese → slow → Japanese → your turn) that keep playing with the screen locked. Workout mixes, explained tracks and per-section tracks.
+- Hands-free: listen-and-repeat sessions (English → Japanese → slow → Japanese → your turn) that keep playing with the screen locked. Audio course, Phrase player, explained tracks and per-section tracks.
 - Flashcards for any section, Starred or all sections: Japanese → English, English → Japanese or mixed, with a listening-only option and Got it / Again.
 - Games for any section: Word rain (tap the Japanese before the English meaning lands), Listen & pick, and Build the sentence. Best scores are kept on the phone.
 - Words: Bar, Restaurant and Convenience store each have a short food & drink word list under the phrases (drinks, dishes, things to buy). Tap a word to hear it, or the card icon to show it to staff. The words are also a Flashcards deck (“Food & drink words”) and appear in Word rain.
