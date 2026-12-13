@@ -64,6 +64,12 @@ The app is free, with no ads, account or tracking. The **About** button in the h
 
 Made by a learner, not a teacher. Please report mistakes as [GitHub issues](https://github.com/stufish-git/Learn-Japanese/issues).
 
+## Audio course
+
+Hands-free → **Audio course**: six teacher-led story lessons (Arrival, The taxi, The hotel, Konbini and shopping, The restaurant, Izakaya and help), 17–21 minutes each, in `course/lesson1.mp3` … `lesson6.mp3`. An English teacher (Kokoro `bm_george`) sets each scene; the Japanese is the woman's voice (`jf_alpha`). Key words are said syllable by syllable, then the sentence word by word, then at normal speed; the teacher explains how each sentence is put together, then it is built up from the end with pauses to repeat. Every lesson opens with a catch-up of earlier lessons and ends with a role-play and mixed practice.
+
+Skip/previous (on screen, lock screen or earphones) jump between scenes; the place in each lesson is remembered on the phone. The lessons are included in **Save for offline**. Scripts and the recording code are on the `build-kit` branch in `course/`.
+
 ## Adding phrases
 
 The build kit (scripts, phrase sources, individual audio clips and a step-by-step guide) is on the [`build-kit` branch](https://github.com/stufish-git/Learn-Japanese/tree/build-kit) — see `BUILD.md` there. New phrases flow automatically into their section, flashcards, Daily review, games, show-staff mode and the Hands-free phrase player once built.
