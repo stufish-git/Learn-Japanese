@@ -40,6 +40,12 @@ When changing `index.html`, bump `CORE` in `sw.js` so installed copies update. W
 
 A bottom bar with five places: Phrases, Course, Dialogues, Practice and Hands-free. The header shows the screen you're on, and any sub-sections are chips pinned under it in the same style everywhere: Phrases (☆ Starred, Basics … Help), Course (Lessons, Daily review, Grammar notes) and Practice (Flashcards, Word rain, Listen, Build, Prices). On Phrases the compact player docks under the pinned chips. The ⚙ button opens Settings: voice (woman/man), Save for offline and About. The app always opens on Phrases → Basics.
 
+## Hands-free phrase player
+
+Every phrase is built as its own short block (chime, English, Japanese, spaced out, Japanese, a gap to repeat) and all blocks for a voice are stored in one file (`hf.mp3`, `hf-m.mp3`) with an index of where each starts. The player jumps between blocks inside that one file, so it keeps going with the screen off. Choose sections (or Starred), Random or In order, 15/30/60 minutes or until stopped, and whether Daily review phrases come first. Random plays every phrase once before reshuffling. Earphone skip moves a phrase at a time. New phrases only need their block added.
+
+The older recorded sessions are still listed underneath for now.
+
 ## Hands-free note
 
 The hands-free tracks were built before the newest phrases (introductions, “you’re welcome”, itadakimasu, good night, chotto matte and a few others), so those phrases are not in them yet.
