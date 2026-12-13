@@ -53,6 +53,26 @@ Then tap **Save for offline** on the phone.
 
 Adding several phrases in one batch costs about the same as adding one.
 
+## 2. The audio course (Hands-free → Audio course)
+
+Six teacher-led lessons, one mp3 each, in `course/` on `main`. Everything to change or re-record them is in `course/` here:
+
+| File | What it is |
+|---|---|
+| `lesson.py` | The recording engine: George (`bm_george`) narrates; any `{かな}` inside his line is spoken by the Japanese voice (`jf_alpha`), so Japanese words are never read by the English voice. Helpers: `g` teacher line, `j` Japanese, `y` pause then answer, `teach` (syllables → word by word → normal speed), `chain` (build from the end), `m` scene marker. Pause = 1.3 s + 1.8 × phrase length. |
+| `phr.py` | Every Japanese line used, written in kana for reading accuracy (は written わ and を written お where the voice needs it; kanji only where kana misreads, e.g. 拝見, 免税). |
+| `lesson1.py` … `lesson6.py` | The scripts. Edit the English or Japanese here. |
+| `course.json` | Lesson names, lengths and scene start times, as injected into the app. |
+| `course_patch.py` | Adds the Audio course to a page that doesn't have it yet (already applied to `index.html` on `main`; not yet to the Claude-artifact page). |
+
+Script rules agreed with Stu:
+- Key words syllable by syllable first, then the sentence word by word, then normal speed. (Cutting a natural recording into syllables sounded like a skipping CD — don't.)
+- After each phrase, explain how the sentence is put together (topic わ, が, から, か, verb last).
+- Every prompt says exactly what to say: either the English to translate, or the situation plus what to say. Never a bare question whose answer is something else.
+- Each lesson opens with a catch-up of earlier lessons and reuses earlier patterns.
+
+To re-record lesson N: `cd course && nohup python3 lessonN.py &` and poll (about 10 minutes on two cores — longer than one shell call allows). It writes `Lesson N - ….mp3` and its scene list. Copy the mp3 to `course/lessonN.mp3` on `main`, update that lesson's `dur` and `ch` in `AUC` in `index.html`, bump `AV` (so phones fetch the new file) and `CORE` in `sw.js`, then push.
+
 ## Notes
 
 - Readings: misaki (Japanese → phonemes) occasionally misreads kanji (e.g. 何時, 日本). Kana overrides live in `kk/fix.json` and in the chunk readings.
