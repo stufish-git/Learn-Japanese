@@ -16,6 +16,8 @@ An installable web app (PWA) for learning essential Japanese travel phrases: num
 - Show staff: tap the card icon next to any phrase (or "Show staff" in the player) for a full-screen card with the Japanese in very large type to show to a waiter, driver or shop assistant. It says "こちらをご覧ください" (please look at this) at the top, keeps the screen awake, can play the phrase aloud, and has arrows to move through the section. Back or ✕ closes it.
 - Dialogues: 17 short conversations, one for every lesson as chat bubbles, with Listen, Play & Repeat and Role-play modes, three speeds and swappable voices. Each line has a comic panel with anime-style characters drawn for the scene (izakaya, hotel, taxi, konbini and so on); the panel turns as the conversation plays, hides your words in Role-play, follows the Woman/Man and Swap voices settings, and can be turned off with "Pictures". The romaji of each line sits in a caption under the picture. Pause stops mid-conversation; Resume carries on from the same line, or play again from the start. The same panels appear in each lesson's preview and refresh. Tap any line to jump the picture to it; if the conversation is playing it carries on from that line, otherwise "Play from here" continues from it. As each line plays, the romaji in its bubble lights up word by word (timed by syllable count; exact measured timings on Spaced where every word has its own gap).
 - Price listening: hear a price in Japanese and type it on a keypad (also a step in the Prices & paying lesson).
+- What did they say? (Practice → Staff): hear something staff say to you — in the other voice to yours, with no text — choose what it means, then hear a reply you could give, in your voice. 37 staff lines, from “How many people?” to “Eating in?”. Replay and Slower buttons; best score kept.
+- Signs: a tab of 40 common signs drawn in CSS (toilet doors, exits, push/pull, open/not open yet, sold out, tax included, train types, the bidet stop button…). Tap a sign to flip it and hear it said; a quiz for any group. Signs are for recognising, not reading.
 - Say it and Record (installed app only): Say it uses speech recognition to show whether you were understood (it can't judge pronunciation). Record (tap to start, tap to stop) plays the native recording then yours so you can hear the difference. They are separate because most phones let only one thing use the microphone at a time. Needs microphone permission; recognition needs internet (Chrome on Android sends the audio to Google). Your recordings stay on the phone and are not saved.
 - Woman or man voice.
 - "Save for offline" keeps every recording for the chosen voice on the phone.
@@ -32,19 +34,25 @@ Open the GitHub Pages address in Safari → Share → Add to Home Screen. Open t
 - `dlg.mp3`, `dlg-md.mp3`, `dlg-sp.mp3` (woman) and `dlg-m*.mp3` (man) — every dialogue line in one file per voice and speed; offsets in `index.html` (`DOFF`)
 - `prices.mp3`, `prices-md.mp3` (woman) and `prices-m*.mp3` (man) — 43 common prices; offsets in `index.html` (`NOFF`)
 - `learn/`, `learn-m/` — hands-free session tracks and `tracks.json` subtitle timings
+- `hfs.mp3`, `hfs-m.mp3` — What staff say blocks for Hands-free; index `HFSU` in `index.html`
+- `signs.mp3`, `signs-m.mp3` — the 40 sign readings; offsets `SGOFF` in `index.html`
 
 Audio generated with the Kokoro-82M text-to-speech model (voices jf_alpha, jm_kumo, bf_emma, bm_george).
 When changing `index.html`, bump `CORE` in `sw.js` so installed copies update. When any audio changes, also bump `AV` in `index.html` (every audio address carries `?v=AV`, so phones fetch the new file instead of a stale copy) and `MEDIA` in `sw.js` (with the matching name in `index.html`) to clear old saved audio.
 
 ## Layout
 
-A bottom bar with five places: Phrases, Course, Dialogues, Practice and Hands-free. The header shows the screen you're on, and any sub-sections are chips pinned under it in the same style everywhere: Phrases (☆ Starred, Basics … Help), Course (Lessons, Daily review, Grammar notes) and Practice (Flashcards, Word rain, Listen, Build, Prices). On Phrases the compact player docks under the pinned chips. The ⚙ button opens Settings: voice (woman/man), Save for offline and About. The app always opens on Phrases → Basics.
+A bottom bar with six places: Phrases, Course, Dialogues, Practice, Signs and Hands-free. The header shows the screen you're on, and any sub-sections are chips pinned under it in the same style everywhere: Phrases (☆ Starred, Basics … Help), Course (Lessons, Daily review, Grammar notes) and Practice (Flashcards, Word rain, Listen, Build, Prices, Staff) and Signs (All, Must-know, Shops & food, Trains, Toilets & out and about). On Phrases the compact player docks under the pinned chips. The ⚙ button opens Settings: voice (woman/man), Save for offline and About. The app always opens on Phrases → Basics.
 
 ## Hands-free phrase player
 
 Every phrase is built as its own short block (chime, English, Japanese, spaced out, Japanese, a gap to repeat) and all blocks for a voice are stored in one file (`hf.mp3`, `hf-m.mp3`) with an index of where each starts. The player jumps between blocks inside that one file, so it keeps going with the screen off. Choose sections (or Starred), Random or In order, 15/30/60 minutes or until stopped, and whether Daily review phrases come first. Random plays every phrase once before reshuffling. Earphone skip moves a phrase at a time. New phrases only need their block added.
 
 The older recorded sessions are still listed underneath for now.
+
+## What staff say (Hands-free)
+
+The phrase player has a second mode, **What staff say**. Each block: chime, a staff line in the other voice, a pause to work out what it means, the English, a reply you could give (your voice), a gap to say it, and the reply again. Lines that need no reply play twice instead. Blocks are in `hfs.mp3` / `hfs-m.mp3` (named by your voice), index `HFSU` in `index.html`. Sections, order, length and Review first all work the same.
 
 ## Hands-free note
 
