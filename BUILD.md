@@ -63,7 +63,7 @@ Six teacher-led lessons, one mp3 each, in `course/` on `main`. Everything to cha
 | `phr.py` | Every Japanese line used, written in kana for reading accuracy (は written わ and を written お where the voice needs it; kanji only where kana misreads, e.g. 拝見, 免税). |
 | `lesson1.py` … `lesson6.py` | The scripts. Edit the English or Japanese here. |
 | `course.json` | Lesson names, lengths and scene start times, as injected into the app. |
-| `course_patch.py` | Adds the Audio course to a page that doesn't have it yet (already applied to `index.html` on `main`; not yet to the Claude-artifact page). |
+| `course_patch.py` | Adds the Audio course to a page that doesn't have it yet (already applied to both `index.html` on `main` and the Claude-artifact page). |
 
 Script rules agreed with Stu:
 - Key words syllable by syllable first, then the sentence word by word, then normal speed. (Cutting a natural recording into syllables sounded like a skipping CD — don't.)

@@ -185,10 +185,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <button id="lNext" aria-label="Next phrase"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M17 4v14M4 4l10 7-10 7z" stroke="currentColor" stroke-width="2.2" fill="currentColor"/></svg></button>
     </div>
   </div>
+  <div id="acset"></div>
   <div id="hfset"></div>
   <h3 class="lh">Recorded sessions</h3>
   <ul class="trk" id="trk"></ul>
   <ul class="tips">
+    <li>The Audio course is six story lessons in order — an English teacher sets each scene, you hear the Japanese, then say it in the pause. Skip jumps between scenes, and your place in each lesson is remembered.</li>
     <li>Start a session, then lock your phone — it keeps playing and shows play/pause and skip on the lock screen.</li>
     <li>If it stops when the screen locks, open this page in Safari or Chrome instead of inside the Claude app, or play the MP3 files saved to your phone.</li>
     <li>Say each phrase out loud in the “Your turn” gap — speaking it fixes it far better than just listening.</li>
@@ -813,15 +815,15 @@ function lload(t,at){lt=t;lastCue=null;la.src=av('learn'+VP()+'/'+t.id+'.mp3');$
   ltracks();}
 function lplay(){au.pause();ctok++;pOn=false;clearTimeout(wt);if(au.onended)setBtn(false);queue=[];const p=la.play();if(p&&p.catch)p.catch(()=>{const t=la.currentTime;setTimeout(()=>{if(!la.paused)return;try{la.currentTime=t}catch(e){}const q=la.play();if(q&&q.catch)q.catch(()=>{$('lStg').textContent='Tap play to start'})},250)})}
 la.onplay=la.onpause=()=>{if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=la.paused?'paused':'playing'}catch(e){}$('lIco').innerHTML=la.paused?'<path d="M8 5l16 9-16 9z" fill="currentColor"/>':'<path d="M7 5h5v18H7zM16 5h5v18h-5z" fill="currentColor"/>';$('lPlay').setAttribute('aria-label',la.paused?'Play':'Pause')};
-la.ontimeupdate=()=>{if(HF.on)hfSync();else lsync()};
-la.onended=()=>{if(HF.on){hfNext();return}if(!wk){$('lStg').textContent='Finished';return}const m=TR.filter(t=>t.group===(wk==='explained'?'explained':'mix')),i=m.findIndex(t=>t.id===lt.id);if(wk==='explained'&&i===m.length-1){wk=false;$('lStg').textContent='Finished';ltracks();return}lload(m[(i+1)%m.length]);lplay()};
+la.ontimeupdate=()=>{if(AC.on)acSync();else if(HF.on)hfSync();else lsync()};
+la.onended=()=>{if(AC.on){acEnd();return}if(HF.on){hfNext();return}if(!wk){$('lStg').textContent='Finished';return}const m=TR.filter(t=>t.group===(wk==='explained'?'explained':'mix')),i=m.findIndex(t=>t.id===lt.id);if(wk==='explained'&&i===m.length-1){wk=false;$('lStg').textContent='Finished';ltracks();return}lload(m[(i+1)%m.length]);lplay()};
 la.onerror=()=>{$('lStg').textContent='Couldn’t load this session — check your connection'};
-function jump(dir){if(HF.on){hfJump(dir);return}if(!lt)return;const tm=la.currentTime,cs=lt.cues;let i=cs.indexOf(cueAt(tm));
+function jump(dir){if(AC.on){acJump(dir);return}if(HF.on){hfJump(dir);return}if(!lt)return;const tm=la.currentTime,cs=lt.cues;let i=cs.indexOf(cueAt(tm));
   if(dir<0&&i>=0&&tm-cs[i].t>3)i++;const n=cs[Math.max(0,Math.min(cs.length-1,i+dir))];if(n)la.currentTime=n.t+.01;lsync()}
-$('lPlay').onclick=()=>{if(!lt&&!HF.on){const m=TR.find(t=>t.group==='mix');if(!m)return;wk='workout';lload(m)}la.paused?lplay():la.pause()};
+$('lPlay').onclick=()=>{if(!lt&&!HF.on&&!AC.on){const m=TR.find(t=>t.group==='mix');if(!m)return;wk='workout';lload(m)}la.paused?lplay():la.pause()};
 $('lPrev').onclick=()=>jump(-1);$('lNext').onclick=()=>jump(1);
 $('lBar').onclick=e=>{if(!lt||!la.duration)return;const r=e.currentTarget.getBoundingClientRect();la.currentTime=(e.clientX-r.left)/r.width*la.duration};
-$('trk').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const id=b.dataset.t;if(HF.on){HF.on=false;hfSetup()}
+$('trk').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const id=b.dataset.t;if(HF.on){HF.on=false;hfSetup()}if(AC.on){AC.on=false;acList()}
   if(id==='workout'){wk='workout';const m=TR.filter(t=>t.group==='mix');lload(m[Math.floor(Math.random()*m.length)])}else if(id==='explained'){wk='explained';lload(TR.find(t=>t.group==='explained'))}else{wk=false;lload(TR.find(t=>t.id===id))}
   lplay();window.scrollTo({top:0,behavior:'smooth'})};
 if('mediaSession' in navigator){const ms=navigator.mediaSession,on=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
@@ -829,6 +831,7 @@ if('mediaSession' in navigator){const ms=navigator.mediaSession,on=(a,f)=>{try{m
   on('play',()=>{if(la.paused)lplay()});on('pause',()=>{if(la.paused)lplay();else la.pause()});on('nexttrack',()=>jump(1));on('previoustrack',()=>jump(-1));
   on('seekforward',()=>jump(1));on('seekbackward',()=>jump(-1))}
 function loadTracks(fresh){
+  if(AC&&AC.on){fetch(av('learn'+VP()+'/tracks.json')).then(r=>r.json()).then(j=>{TR=j;ltracks();setTimeout(()=>typeof offCheck==='function'&&offCheck(),0)}).catch(()=>{});return}
   la.pause();
   fetch(av('learn'+VP()+'/tracks.json')).then(r=>r.json()).then(j=>{TR=j;
     const keep=fresh?(lt&&lt.id):lsave.track,at=fresh?la.currentTime:lsave.time;
@@ -1722,7 +1725,7 @@ function hfSetup(){const H=st.hf,el=$('hfset');if(!el)return;const n=hfIds().len
    <div class="fgrp"><div class="fopts"><button data-hfav="1" aria-pressed="${H.fav}">Review phrases first</button></div><p class="fhint">Puts phrases from your Daily review at the start.</p></div>
    <button class="fgo" data-hstart="1">${HF.on?'Restart':'Start'} · ${n} phrase${n===1?'':'s'}</button></div>`}
 function hfSeek(){const id=HF.q[HF.i],u=HFU[st.voice][id];if(!u)return;try{la.currentTime=u[0]+.01}catch(e){}HF.shown=-1}
-function hfStart(at){const q=hfQueue();if(!q.length)return;
+function hfStart(at){const q=hfQueue();if(!q.length)return;if(AC.on){AC.on=false;acList()}
   HF={on:true,q,i:0,played:0,limit:st.hf.len==='0'?Infinity:+st.hf.len*60,shown:-1};lt=null;wk=false;lastCue=null;
   hfLoad(true);ltracks();hfSetup()}
 function hfLoad(play){const url=av('hf'+VP()+'.mp3');$('lTrack').textContent='Phrase player · '+(st.hf.order==='random'?'random':'in order')+(HF.limit<Infinity?` · ${st.hf.len} min`:'');
@@ -1750,6 +1753,37 @@ $('hfset').addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-hfav]')){st.hf.fav=!st.hf.fav;save();hfSetup();return}
   if(t.closest('[data-hstart]')){hfStart();window.scrollTo({top:0,behavior:'smooth'})}});
 hfSetup();
+
+/* ---- audio course: six teacher-led story lessons (one file each, one voice); skip jumps between scenes; place remembered per lesson ---- */
+var AUC=[{"id":"lesson1","n":1,"name":"Arrival","dur":1233.6,"ch":[["Opening",0.0],["Passport control",24.28],["Review",412.83],["Information desk",462.62],["Review",774.44],["Role-play",1009.67],["Mixed practice",1119.34],["Wrap-up",1212.19]]},{"id":"lesson2","n":2,"name":"The taxi","dur":1060.8,"ch":[["Opening",0.0],["Catch-up",16.54],["Getting in",75.79],["On the way",209.29],["Numbers",300.25],["Arriving",462.21],["Review",764.8],["Role-play",826.75],["Mixed practice",947.37],["Wrap-up",1038.96]]},{"id":"lesson3","n":3,"name":"The hotel","dur":1010.6,"ch":[["Opening",0.0],["Catch-up",15.4],["Reception",86.09],["Times",314.32],["Review",506.93],["Wi-Fi and luggage",558.91],["Evening",730.51],["Role-play",768.93],["Mixed practice",884.83],["Wrap-up",987.29]]},{"id":"lesson4","n":4,"name":"Konbini and shopping","dur":1060.2,"ch":[["Opening",0.0],["Catch-up",14.31],["Leaving the hotel",85.38],["Konbini",121.88],["At the till",344.62],["Review",613.75],["Shopping",675.28],["Role-play",824.84],["Mixed practice",941.98],["Wrap-up",1037.71]]},{"id":"lesson5","n":5,"name":"The restaurant","dur":1044.5,"ch":[["Opening",0.0],["Catch-up",11.35],["Arriving",82.31],["Ordering",209.5],["Food you cannot eat",429.85],["Eating",525.96],["Paying",592.41],["Review",741.36],["Role-play",806.99],["Mixed practice",927.07],["Wrap-up",1018.83]]},{"id":"lesson6","n":6,"name":"Izakaya and help","dur":1051.1,"ch":[["Opening",0.0],["Catch-up",16.83],["Ordering drinks",78.02],["Review",402.29],["Getting help",456.41],["Role-play",783.4],["Whole trip review",891.83],["Wrap-up",1031.35]]}];
+var AC={on:false,i:0,ci:-1};
+let acPos={};try{acPos=JSON.parse(localStorage.getItem('jp-course')||'{}')}catch(e){}
+const acSaveP=()=>{try{localStorage.setItem('jp-course',JSON.stringify(acPos))}catch(e){}};
+const AC_SKIP=/^(Opening|Catch-up|Review|Role-play|Mixed practice|Wrap-up|Whole trip review)$/;
+function acList(){const el=$('acset');if(!el)return;
+  el.innerHTML='<h3 class="lh">Audio course</h3><p class="hfp">Six story lessons, about 20 minutes each. An English teacher sets the scene, you hear the Japanese, then say it in the pause. Each lesson builds on the last, so start at lesson 1.</p><ul class="trk">'+
+  AUC.map((c,i)=>{const p=acPos[c.id]||{},at=p.t>20&&p.t<c.dur-20?p.t:0,sc=c.ch.map(x=>x[0]).filter(x=>!AC_SKIP.test(x)).join(' · ');
+    return `<li><button data-ac="${i}" aria-current="${AC.on&&AC.i===i}"><span><b>${c.n}. ${esc(c.name)}</b><small>${at?'Resume at '+fmt(at)+' · ':p.done?'Done ✓ · ':''}${esc(sc)}</small></span><span class="d">${Math.round(c.dur/60)} min</span></button></li>`}).join('')+'</ul>'}
+function acStart(i){const c=AUC[i],p=acPos[c.id]||{},at=p.t>20&&p.t<c.dur-20?p.t-3:0;
+  HF.on=false;lt=null;wk=false;lastCue=null;AC={on:true,i,ci:-1};
+  $('lTrack').textContent='Audio course · Lesson '+c.n;
+  la.src=av('course/'+c.id+'.mp3');
+  if(at)la.addEventListener('loadedmetadata',()=>{try{la.currentTime=at}catch(e){}},{once:true});
+  lplay();acList();ltracks();hfSetup()}
+function acCh(tm){const ch=AUC[AC.i].ch;let k=0;for(let j=0;j<ch.length;j++)if(ch[j][1]<=tm+.05)k=j;return k}
+function acSync(){const c=AUC[AC.i],tm=la.currentTime,d=la.duration||c.dur;
+  $('lBar').firstElementChild.style.width=(tm/d*100)+'%';$('lCur').textContent=fmt(tm);$('lDur').textContent=fmt(d);
+  const k=acCh(tm);
+  if(k!==AC.ci){AC.ci=k;const sc=c.ch[k][0];$('lStg').textContent=sc;$('lStg').classList.remove('you');$('lW').textContent='';
+    $('lJa').textContent='第'+c.n+'課';$('lRo').textContent='Lesson '+c.n+' · '+c.name;$('lEn').textContent='Say every phrase out loud in the pauses · skip ⏭ jumps to the next scene';
+    if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:sc,artist:'Japanese audio course',album:'Lesson '+c.n+' · '+c.name})}catch(e){}}
+  const p=acPos[c.id]||{};if(Math.abs((p.t||0)-tm)>5){acPos[c.id]={t:tm,done:!!p.done};acSaveP()}}
+function acJump(dir){const c=AUC[AC.i],tm=la.currentTime;let k=acCh(tm);
+  if(dir<0){if(tm-c.ch[k][1]<3&&k>0)k--}else{if(k>=c.ch.length-1)return;k++}
+  try{la.currentTime=c.ch[k][1]+.01}catch(e){}AC.ci=-1;acSync()}
+function acEnd(){const c=AUC[AC.i];acPos[c.id]={t:0,done:true};acSaveP();AC.ci=-1;$('lStg').textContent='Lesson complete'+(AC.i<AUC.length-1?' — lesson '+(c.n+1)+' is next':' — that’s the whole course');acList()}
+$('acset').addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(!b)return;acStart(+b.dataset.ac);window.scrollTo({top:0,behavior:'smooth'})});
+acList();
 /* Show-staff mode: full-screen card with big Japanese to show to someone */
 const SHW={list:[],i:0,lock:null,open:false};
 function shFit(){const box=$('shMain'),el=$('shJa');let fs=Math.min(innerWidth*.17,innerHeight*.16,150);el.style.fontSize=fs+'px';
