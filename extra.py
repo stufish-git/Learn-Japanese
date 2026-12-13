@@ -75,3 +75,67 @@ EXTRA['basics'] += [
 # --- bar snacks (Dec 2026, with the drinks word list) ---
 EXTRA['bar'].append(('Do you have any bar snacks?', 'おつまみはありますか？', 'Otsumami wa arimasu ka?', '', 'Otsumami are small dishes to nibble with drinks', None,
    [('おつまみ', 'otsumami', 'bar snacks', None), WA, ('ありますか', 'arimasu ka', 'is there…? / do you have…?', None)]))
+
+# --- staff questions and short replies (Dec 2026, for "What did they say?" and the Staff hands-free mode) ---
+DAIJOBU = ('大丈夫', 'daijōbu', 'fine / OK / no problem', 'だいじょうぶ')
+YOROSHII = ('よろしいですか', 'yoroshii desu ka', 'is that all right? (very polite)', None)
+NASAIMASUKA = ('どうなさいますか', 'dō nasaimasu ka', 'what would you like? (very polite)', None)
+ONEGAI_ = ('お願いします', 'onegai shimasu', 'please (a polite request)', 'おねがいします')
+EXTRA.setdefault('bar', []).extend([
+  ('Do you smoke?', 'おタバコは吸われますか？', 'O-tabako wa suwaremasu ka?', 'h', 'Some izakaya still have smoking seats, so staff ask before seating you', 'おタバコはすわれますか？',
+   [('おタバコ', 'o-tabako', 'cigarettes (polite)', None), WA, ('吸われますか', 'suwaremasu ka', 'do you smoke? (polite)', 'すわれますか')]),
+  ('No, I don’t smoke', 'いいえ、吸いません', 'Iie, suimasen', '', 'Suimasen (don’t smoke) sounds close to sumimasen (excuse me) — there’s no “m”', 'いいえ、すいません',
+   [('いいえ', 'iie', 'no', None), ('吸いません', 'suimasen', 'I don’t smoke', 'すいません')]),
+  ('What would you like to drink?', 'お飲み物はどうなさいますか？', 'O-nomimono wa dō nasaimasu ka?', 'h', 'Usually the first question once you sit down', 'おのみものはどうなさいますか？',
+   [('お飲み物', 'o-nomimono', 'drinks (polite)', 'おのみもの'), WA, NASAIMASUKA]),
+  ('It’s last orders', 'ラストオーダーになります', 'Rasuto ōdā ni narimasu', 'h', 'Your last chance to order, often about 30 minutes before closing', None,
+   [('ラストオーダー', 'rasuto ōdā', 'last orders', None), ('になります', 'ni narimasu', 'it is (polite, staff style)', None)]),
+])
+EXTRA.setdefault('restaurant', []).extend([
+  ('Do you have a reservation?', 'ご予約はされていますか？', 'Go-yoyaku wa sarete imasu ka?', 'h', 'Asked at the door', 'ごよやくはされていますか？',
+   [('ご予約', 'go-yoyaku', 'reservation (polite)', 'ごよやく'), WA, ('されていますか', 'sarete imasu ka', 'have you made…? (polite)', None)]),
+  ('No, we don’t have one', '予約していません', 'Yoyaku shite imasen', '', 'Follow it with the number of people: “futari desu”', 'よやくしていません',
+   [('予約', 'yoyaku', 'reservation', 'よやく'), ('していません', 'shite imasen', 'haven’t done', None)]),
+  ('Is the counter OK?', 'カウンター席でもよろしいですか？', 'Kauntā-seki demo yoroshii desu ka?', 'h', 'Common in small restaurants when the tables are full', 'カウンターせきでもよろしいですか？',
+   [('カウンター席', 'kauntā-seki', 'counter seat', 'カウンターせき'), ('でも', 'demo', 'even / would … be', None), YOROSHII]),
+  ('Will that be all?', 'ご注文は以上でよろしいですか？', 'Go-chūmon wa ijō de yoroshii desu ka?', 'h', 'Staff checking your order before they go', 'ごちゅうもんはいじょうでよろしいですか？',
+   [('ご注文', 'go-chūmon', 'order (polite)', 'ごちゅうもん'), WA, ('以上で', 'ijō de', 'with that much / that’s all', 'いじょうで'), YOROSHII]),
+  ('Yes, that’s all', 'はい、以上です', 'Hai, ijō desu', '', 'Ijō means “the above” — that’s everything', 'はい、いじょうです',
+   [HAI, ('以上', 'ijō', 'that’s all (lit. “the above”)', 'いじょう'), DESU]),
+])
+EXTRA.setdefault('hotel', []).extend([
+  ('Your name, please', 'お名前をお願いします', 'O-namae o onegai shimasu', 'h', 'Asked at check-in — give your family name', 'おなまえをおねがいします',
+   [('お名前', 'o-namae', 'name (polite)', 'おなまえ'), O, ONEGAI_]),
+  ('Check-out is at ten', 'チェックアウトは十時です', 'Chekku-auto wa jūji desu', 'h', 'Listen for the hour: …ji means … o’clock', 'チェックアウトはじゅうじです',
+   [('チェックアウト', 'chekku-auto', 'check-out', None), WA, ('十時', 'jūji', 'ten o’clock', 'じゅうじ'), DESU]),
+  ('Breakfast is from seven', '朝食は七時からです', 'Chōshoku wa shichiji kara desu', 'h', 'Kara means “from” — the time it starts', 'ちょうしょくはしちじからです',
+   [('朝食', 'chōshoku', 'breakfast', 'ちょうしょく'), WA, ('七時', 'shichiji', 'seven o’clock', 'しちじ'), KARA, DESU]),
+])
+EXTRA.setdefault('transport', []).extend([
+  ('Is here OK?', 'こちらでよろしいですか？', 'Kochira de yoroshii desu ka?', 'h', 'The taxi driver checking where to stop', None,
+   [('こちら', 'kochira', 'here (polite)', None), ('で', 'de', 'at', None), YOROSHII]),
+  ('Yes, that’s fine', 'はい、大丈夫です', 'Hai, daijōbu desu', '', 'Daijōbu (fine, OK) is one of the most useful words in Japanese', 'はい、だいじょうぶです',
+   [HAI, DAIJOBU, DESU]),
+])
+EXTRA.setdefault('shopping', []).extend([
+  ('How would you like to pay?', 'お支払いはどうなさいますか？', 'O-shiharai wa dō nasaimasu ka?', 'h', 'Asked at the till', 'おしはらいはどうなさいますか？',
+   [('お支払い', 'o-shiharai', 'payment (polite)', 'おしはらい'), WA, NASAIMASUKA]),
+  ('By card, please', 'カードでお願いします', 'Kādo de onegai shimasu', '', 'For cash, say “genkin de onegai shimasu”', 'カードでおねがいします',
+   [('カード', 'kādo', 'card', None), ('で', 'de', 'by / with', None), ONEGAI_]),
+  ('Is it a present?', 'プレゼント用ですか？', 'Purezento-yō desu ka?', 'h', 'If you say yes, many shops gift-wrap it for free', 'プレゼントようですか？',
+   [('プレゼント用', 'purezento-yō', 'for a present', 'プレゼントよう'), DESUKA]),
+  ('No, it’s for me', 'いいえ、自分用です', 'Iie, jibun-yō desu', '', '', 'いいえ、じぶんようです',
+   [('いいえ', 'iie', 'no', None), ('自分用', 'jibun-yō', 'for myself', 'じぶんよう'), DESU]),
+])
+EXTRA.setdefault('konbini', []).extend([
+  ('Eating in?', '店内でお召し上がりですか？', 'Tennai de o-meshiagari desu ka?', 'h', 'Asked when you buy hot food or coffee — eating in is taxed at a different rate', 'てんないでおめしあがりですか？',
+   [('店内', 'tennai', 'in the shop', 'てんない'), ('で', 'de', 'at / in', None), ('お召し上がり', 'o-meshiagari', 'eating (very polite)', 'おめしあがり'), DESUKA]),
+  ('To take away, please', '持ち帰りでお願いします', 'Mochikaeri de onegai shimasu', '', 'To eat in, say “tennai de”', 'もちかえりでおねがいします',
+   [('持ち帰り', 'mochikaeri', 'take away', 'もちかえり'), ('で', 'de', 'as', None), ONEGAI_]),
+  ('Do you need a receipt?', 'レシートはご入用ですか？', 'Reshīto wa go-iriyō desu ka?', 'h', '', 'レシートはごいりようですか？',
+   [('レシート', 'reshīto', 'receipt', None), WA, ('ご入用', 'go-iriyō', 'needed (polite)', 'ごいりよう'), DESUKA]),
+])
+EXTRA.setdefault('help', []).extend([
+  ('Are you all right?', '大丈夫ですか？', 'Daijōbu desu ka?', 'h', 'You’ll hear it if you look lost or unwell — and you can say it too', 'だいじょうぶですか？',
+   [DAIJOBU, DESUKA]),
+])

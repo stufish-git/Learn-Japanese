@@ -73,6 +73,19 @@ Script rules agreed with Stu:
 
 To re-record lesson N: `cd course && nohup python3 lessonN.py &` and poll (about 10 minutes on two cores — longer than one shell call allows). It writes `Lesson N - ….mp3` and its scene list. Copy the mp3 to `course/lessonN.mp3` on `main`, update that lesson's `dur` and `ch` in `AUC` in `index.html`, bump `AV` (so phones fetch the new file) and `CORE` in `sw.js`, then push.
 
+## 3. Staff lines, What staff say and Signs (Dec 2026)
+
+| File | What it is |
+|---|---|
+| `staff.py` | Every staff line (`'h'` phrases) used by Practice → Staff and Hands-free → What staff say, with the reply phrase ids. Add a new `'h'` phrase here to include it. |
+| `signs.py` | The Signs tab: sign, kana for the voice, romaji, meaning, tip, look (`st-…` CSS class) and group. |
+| `kk/build_staff.py` | Builds `hfs.mp3` / `hfs-m.mp3` (staff line in the OTHER voice → pause → English → your reply → gap → reply again) and `signs.mp3` / `signs-m.mp3` with `sgoff.json`. Needs `/tmp/S.json` (copy `data/S.json`). |
+| `tools/patch_app.py`, `tools/feat*.js`, `tools/feat.css` | The patch that added all of this to the page (already applied). For a later update, refresh the data the same way: `STAFF`, `HFSU`, `SGN`, `SGOFF` constants in `index.html`. |
+
+After adding phrases, also re-run `kk/build_staff.py` if any staff line or reply changed, and bump `AV`.
+`data/S.json` is the app's phrase rows (English etc.) that `kk/build_units.py` reads as `/tmp/S.json`.
+The duration-only model for `timings.py`: extract `/encoder/Round_output_0` from `model.onnx` with `onnx.utils.Extractor` (add a value_info for that name first) and save as `/tmp/model_duronly.onnx`.
+
 ## Notes
 
 - Readings: misaki (Japanese → phonemes) occasionally misreads kanji (e.g. 何時, 日本). Kana overrides live in `kk/fix.json` and in the chunk readings.
