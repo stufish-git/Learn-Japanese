@@ -11,11 +11,11 @@
 .sv{display:none;padding-top:16px;padding-bottom:40px}.svv .sv{display:block}.svv .stage,.svv main{display:none}
 .sgh h2{margin:0 0 4px;font-size:22px}.sgh p{margin:0 0 14px;color:var(--soft);font-size:15px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.sgc{position:relative;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:0;height:176px;perspective:800px;overflow:hidden}
+.sgc{position:relative;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:0;height:250px;perspective:800px;overflow:hidden}
 .sgc .sgf,.sgc .sgb{position:absolute;inset:0;display:grid;place-items:center;padding:12px;backface-visibility:hidden;transition:transform .35s}
 .sgc .sgb{transform:rotateY(180deg);background:var(--ai);color:#fff;align-content:center;justify-items:center;gap:4px;text-align:center}
 .sgc.open .sgf{transform:rotateY(-180deg)}.sgc.open .sgb{transform:rotateY(0)}
-.sgb b{font-size:18px;line-height:1.2}.sgb .sgr{font-size:14px;color:#c9d1ea}.sgb .sgt{font-size:13px;line-height:1.35;color:#dfe5f6}
+.sgb .sgs{zoom:.72;margin-bottom:6px;box-shadow:0 0 0 3px rgba(255,255,255,.18)}.sgb b{font-size:18px;line-height:1.2}.sgb .sgr{font-size:14px;color:#c9d1ea}.sgb .sgt{font-size:13px;line-height:1.35;color:#dfe5f6}
 .sgs{display:grid;place-items:center;min-width:92px;max-width:100%;padding:10px 12px;border-radius:8px;font-family:"Zen Kaku Gothic New",system-ui,sans-serif;font-weight:700;line-height:1.1;letter-spacing:.04em;white-space:nowrap}
 .sgs.s1{font-size:46px;min-width:86px;min-height:86px}.sgs.s2{font-size:36px}.sgs.s3{font-size:30px}.sgs.s4{font-size:25px}.sgs.s5{font-size:20px}
 .sgs.big{transform:scale(1.35);margin:18px 0}

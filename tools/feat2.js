@@ -23,7 +23,7 @@ const sgFs=t=>{const n=[...t].length;return n<=1?'s1':n<=2?'s2':n<=3?'s3':n<=4?'
 const sgFace=(s,big)=>`<span class="sgs st-${s.st} ${sgFs(s.ja)}${big?' big':''}" lang="ja">${esc(s.ja)}</span>`;
 function sgDraw(){const g=st.sgg,L=SGN.filter(s=>g==='all'||s.g===g),gn=(SGG.find(x=>x[0]===g)||[0,'All signs'])[1];
   $('sg').innerHTML=`<div class="sgh"><h2>${esc(gn)}</h2><p>Signs to recognise, not to read — tap one to see what it means and hear it said. ${L.length} signs.</p></div>
-   <div class="sgrid">${L.map(s=>`<button class="sgc" data-sg="${s.id}" aria-label="${esc(s.ja)} — show meaning"><span class="sgf">${sgFace(s)}</span><span class="sgb"><b>${esc(s.en)}</b><span class="sgr">${esc(s.ro)}</span>${s.tip?`<span class="sgt">${esc(s.tip)}</span>`:''}</span></button>`).join('')}</div>
+   <div class="sgrid">${L.map(s=>`<button class="sgc" data-sg="${s.id}" aria-label="${esc(s.ja)} — show meaning"><span class="sgf">${sgFace(s)}</span><span class="sgb">${sgFace(s)}<b>${esc(s.en)}</b><span class="sgr">${esc(s.ro)}</span>${s.tip?`<span class="sgt">${esc(s.tip)}</span>`:''}</span></button>`).join('')}</div>
    <button class="fgo sgq" data-sgq="1">Quiz me on ${g==='all'?'all signs':esc(gn)}</button>`}
 
 function sqStart(){const g=st.sgg,L=SGN.filter(s=>g==='all'||s.g===g),pool=L.length>=4?L:SGN;
