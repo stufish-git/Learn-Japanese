@@ -63,3 +63,7 @@ The app is free, with no ads, account or tracking. The **About** button in the h
 **iPhone:** built and tested on Android with Chrome; not tested on iPhone. Say it may not work in the Home Screen version on iOS; Safari should work (with Siri switched on).
 
 Made by a learner, not a teacher. Please report mistakes as [GitHub issues](https://github.com/stufish-git/Learn-Japanese/issues).
+
+## Adding phrases
+
+The build kit (scripts, phrase sources, individual audio clips and a step-by-step guide) is on the [`build-kit` branch](https://github.com/stufish-git/Learn-Japanese/tree/build-kit) — see `BUILD.md` there. New phrases flow automatically into their section, flashcards, Daily review, games, show-staff mode and the Hands-free phrase player once built.
