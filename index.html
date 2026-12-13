@@ -1702,7 +1702,8 @@ function navSync(){const n=navOf(st.sc);
   $('chipbar').hidden=!C.length;
   document.querySelectorAll('.psw [data-prac]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.prac===st.sc));
   const on=$('chips').querySelector('[aria-pressed=true]');if(on)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
-function goSc(sc){if(sc.startsWith('g:')){const gm=sc.slice(2);if(G.on&&st.g.game!==gm)gStop();st.g.game=gm;sc='game'}st.sc=sc;if(SECS.includes(sc)||sc==='fav')st.lastSec=sc;if(sc==='fc')st.prac='fc';if(sc==='game')st.prac='g:'+st.g.game;$('q').value='';save();tabs();render();window.scrollTo(0,0)}
+function goSc(sc){if(sc.startsWith('g:')){const gm=sc.slice(2);if(G.on&&st.g.game!==gm)gStop();st.g.game=gm;sc='game'}st.sc=sc;if(SECS.includes(sc)||sc==='fav')st.lastSec=sc;if(sc==='fc')st.prac='fc';if(sc==='game')st.prac='g:'+st.g.game;$('q').value='';save();tabs();render();window.scrollTo(0,0);
+  if(SECS.includes(sc)||sc==='fav'){const l=items();if(l.length&&(!cur||!l.some(x=>x.id===cur.id))){stopAll();show(l[0])}}}
 $('bnav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const n=b.dataset.nav;
   goSc(n==='phrases'?(st.lastSec||'basics'):n==='practice'?(st.prac||'fc'):n)});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(b)goSc(b.dataset.sec)});
