@@ -24,7 +24,7 @@ B={
  [('すみません','sumimasen','excuse me / sorry — also used to call staff',None)],
  [('はい','hai','yes',None),('いいえ','iie','no',None)],
  [('日本語','nihongo','Japanese (the language)','にほんご'),GA,('わかりません','wakarimasen','don’t understand',None)],
- [('英語','eigo','English (the language)','えいご'),O,('話せます','hanasemasu','can speak',None),('か','ka','turns it into a question',None)],
+ [('英語','eigo','English (the language)','えいご'),GA,('わかります','wakarimasu','understand',None),('か','ka','turns it into a question',None)],
  [('もう一度','mō ichido','once more','もういちど'),('ゆっくり','yukkuri','slowly',None),ONEGAI],
  [('トイレ','toire','toilet',None),WA,DOKO,DESUKA],
  [('いくら','ikura','how much',None),DESUKA],
