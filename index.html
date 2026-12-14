@@ -236,7 +236,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .vt .ve{font-size:13px;line-height:1.3}
 .vt .shb{flex:none;margin:4px 2px 0 0;width:40px;height:40px}
 .vt.on{outline:3px solid var(--gold);outline-offset:1px}
-.mini{position:fixed;left:0;right:0;top:0;z-index:64;background:#0b1020;color:#fff;padding:10px 16px 0;box-shadow:0 10px 24px -12px rgba(0,0,0,.6);transform:translateY(-110%);transition:transform .2s ease;visibility:hidden}
+.mini{position:fixed;left:0;right:0;top:0;z-index:64;background:#0b1020;color:#fff;padding:10px 16px 0;box-shadow:0 10px 24px -12px rgba(0,0,0,.6);transform:translateY(-110%);transition:transform .2s ease,top .25s ease;visibility:hidden}
 .mini.show{transform:none;visibility:visible}
 .mini .row{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
 .mini .tx{flex:1;min-width:0}
@@ -261,6 +261,8 @@ body{padding-bottom:var(--navh)}
 .chips::-webkit-scrollbar{display:none}
 .chipbar{position:sticky;top:0;z-index:65;background:var(--ai);padding:0 0 10px;box-shadow:0 8px 16px -14px rgba(0,0,0,.6)}
 .chipbar[hidden]{display:none}
+.chipbar{transition:transform .25s ease}
+.chipbar.away{transform:translateY(calc(-100% - 16px))}
 .chipbar .chips{display:flex;padding:2px 0 0}
 .psw,.gback{display:none!important}
 .fv .fset>h2,.gv .fset>h2,.dv .fset>h2,.cv .fset>h2{display:none}
@@ -478,7 +480,7 @@ body{padding-bottom:var(--navh)}
 .dtop h2{margin:0;font-size:22px;line-height:1.15;flex:1}
 .dctl{display:grid;gap:10px;margin-bottom:12px}
 .dctl .fopts button{min-height:40px;font-size:14px;padding:0 12px}
-.cmx{position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0 8px;margin-bottom:4px}
+.cmx{position:sticky;top:var(--cbh,0px);transition:top .25s ease;z-index:3;background:var(--bg);padding:6px 0 8px;margin-bottom:4px}
 .cpn{max-width:min(100%,calc(36vh * 1.25));margin:0 auto;border:3px solid #1b1b22;border-radius:6px;overflow:hidden;background:#fff;box-shadow:4px 4px 0 rgba(0,0,0,.22)}
 .cpn svg{display:block;width:100%;height:auto}
 .cmc{background:#fffbe8;color:#1b1b22;border-top:3px solid #1b1b22;text-align:center;padding:6px 10px;font-size:16px;font-weight:600;line-height:1.3}
@@ -1738,8 +1740,25 @@ render();
 /* compact player: sticks to the top once the full player scrolls out of view */
 function miniSync(){if(!cur)return;$('mJa').innerHTML=$('pJa').innerHTML;$('mRo').innerHTML=$('pRo').innerHTML;$('mEn').textContent=cur.en}
 let miniOut=false;
-function miniVis(){const p=document.querySelector('.player');const ph=!document.body.classList.contains('lv')&&!document.body.classList.contains('pvv')&&!document.body.classList.contains('fvv')&&!document.body.classList.contains('gvv')&&!document.body.classList.contains('dvv')&&!document.body.classList.contains('cvv')&&!document.body.classList.contains('svv');const on=ph&&miniOut&&p&&p.offsetParent!==null&&!!cur;try{const cb=$('chipbar');$('mini').style.top=(cb&&!cb.hidden?cb.offsetHeight:0)+'px'}catch(e){}$('mini').classList.toggle('show',on)}
+function miniVis(){const p=document.querySelector('.player');const ph=!document.body.classList.contains('lv')&&!document.body.classList.contains('pvv')&&!document.body.classList.contains('fvv')&&!document.body.classList.contains('gvv')&&!document.body.classList.contains('dvv')&&!document.body.classList.contains('cvv')&&!document.body.classList.contains('svv');const on=ph&&miniOut&&p&&p.offsetParent!==null&&!!cur;try{const cb=$('chipbar');$('mini').style.top=cbVisH()+'px'}catch(e){}$('mini').classList.toggle('show',on)}
 try{new IntersectionObserver(es=>{miniOut=!es[0].isIntersecting;miniVis()},{threshold:0}).observe(document.querySelector('.player'))}catch(e){}
+/* Top section bar: hides when scrolling down, returns when scrolling up.
+   --cbh = how much of it is on screen, so pinned pictures sit just below it. */
+function cbVisH(){const cb=$('chipbar');return cb&&!cb.hidden&&!cb.classList.contains('away')?cb.offsetHeight:0}
+function cbSync(){document.documentElement.style.setProperty('--cbh',cbVisH()+'px');try{miniVis()}catch(e){}}
+(function(){const cb=$('chipbar');let lastY=window.scrollY,tick=false;
+  function onScroll(){tick=false;const y=Math.max(0,window.scrollY),d=y-lastY;
+    if(y<80){cb.classList.remove('away')}
+    else if(d>8){cb.classList.add('away')}
+    else if(d<-8){cb.classList.remove('away')}
+    else return;
+    lastY=y;cbSync()}
+  window.addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(onScroll)}},{passive:true});
+  /* height changes when the tabs wrap, or the bar is shown/hidden for a page */
+  try{new ResizeObserver(cbSync).observe(cb)}catch(e){window.addEventListener('resize',cbSync)}
+  /* tapping a section always brings the bar back */
+  cb.addEventListener('click',()=>{cb.classList.remove('away');cbSync()});
+  cbSync()})();
 $('mPlay').onclick=()=>$('bPlay').click();$('mShow').onclick=()=>$('bShow').click();
 
 /* ---- navigation ---- */
