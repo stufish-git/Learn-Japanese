@@ -1742,16 +1742,15 @@ function miniSync(){if(!cur)return;$('mJa').innerHTML=$('pJa').innerHTML;$('mRo'
 let miniOut=false;
 function miniVis(){const p=document.querySelector('.player');const ph=!document.body.classList.contains('lv')&&!document.body.classList.contains('pvv')&&!document.body.classList.contains('fvv')&&!document.body.classList.contains('gvv')&&!document.body.classList.contains('dvv')&&!document.body.classList.contains('cvv')&&!document.body.classList.contains('svv');const on=ph&&miniOut&&p&&p.offsetParent!==null&&!!cur;try{const cb=$('chipbar');$('mini').style.top=cbVisH()+'px'}catch(e){}$('mini').classList.toggle('show',on)}
 try{new IntersectionObserver(es=>{miniOut=!es[0].isIntersecting;miniVis()},{threshold:0}).observe(document.querySelector('.player'))}catch(e){}
-/* Top section bar: hides when scrolling down, returns when scrolling up.
+/* Top section bar: hides once you scroll down, returns only back at the top.
    --cbh = how much of it is on screen, so pinned pictures sit just below it. */
 function cbVisH(){const cb=$('chipbar');return cb&&!cb.hidden&&!cb.classList.contains('away')?cb.offsetHeight:0}
 function cbSync(){document.documentElement.style.setProperty('--cbh',cbVisH()+'px');try{miniVis()}catch(e){}}
 (function(){const cb=$('chipbar');let lastY=window.scrollY,tick=false;
   function onScroll(){tick=false;const y=Math.max(0,window.scrollY),d=y-lastY;
-    if(y<80){cb.classList.remove('away')}
-    else if(d>8){cb.classList.add('away')}
-    else if(d<-8){cb.classList.remove('away')}
-    else return;
+    /* hidden once you've scrolled down; only comes back near the very top */
+    const away=y>80;if(away===cb.classList.contains('away'))return;
+    cb.classList.toggle('away',away);
     lastY=y;cbSync()}
   window.addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(onScroll)}},{passive:true});
   /* height changes when the tabs wrap, or the bar is shown/hidden for a page */
