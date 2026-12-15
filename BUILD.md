@@ -69,9 +69,10 @@ Script rules agreed with Stu:
 - Key words syllable by syllable first, then the sentence word by word, then normal speed. (Cutting a natural recording into syllables sounded like a skipping CD — don't.)
 - After each phrase, explain how the sentence is put together (topic わ, が, から, か, verb last).
 - Every prompt says exactly what to say: either the English to translate, or the situation plus what to say. Never a bare question whose answer is something else.
+- Numbers: always the English before the Japanese. Teach in three rounds: learn (English, Japanese, repeat), recall in order, recall mixed up. Never a long count from memory. George says "Number four", not "Four" (single number words came out unclear).
 - Each lesson opens with a catch-up of earlier lessons and reuses earlier patterns.
 
-To re-record lesson N: `cd course && nohup python3 lessonN.py &` and poll (about 10 minutes on two cores — longer than one shell call allows). It writes `Lesson N - ….mp3` and its scene list. Copy the mp3 to `course/lessonN.mp3` on `main`, update that lesson's `dur` and `ch` in `AUC` in `index.html`, bump `AV` (so phones fetch the new file) and `CORE` in `sw.js`, then push.
+To re-record lesson N: `cd course && nohup python3 lessonN.py &` and poll (about 10 minutes on two cores — longer than one shell call allows). It writes `Lesson N - ….mp3` and its scene list. Copy the mp3 to `course/lessonN.mp3` on `main`, update that lesson's `dur` and `ch` in `AUC` in `index.html`, raise its own `v` there (so phones fetch just that file, not all the audio) and `CORE` in `sw.js`, then push.
 
 ## 3. Staff lines, What staff say and Signs (Dec 2026)
 
