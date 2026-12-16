@@ -38,7 +38,7 @@ Open the GitHub Pages address in Safari → Share → Add to Home Screen. Open t
 - `signs.mp3`, `signs-m.mp3` — the 40 sign readings; offsets `SGOFF` in `index.html`
 
 Audio generated with the Kokoro-82M text-to-speech model (voices jf_alpha, jm_kumo, bf_emma, bm_george).
-When changing `index.html`, bump `CORE` in `sw.js` so installed copies update. When any audio changes, also bump `AV` in `index.html` (every audio address carries `?v=AV`, so phones fetch the new file instead of a stale copy) and `MEDIA` in `sw.js` (with the matching name in `index.html`) to clear old saved audio.
+When changing `index.html`, bump `CORE` in `sw.js` so installed copies update. When any audio changes, also bump `AV` in `index.html` (every audio address carries `?v=AV`, so phones fetch the new file instead of a stale copy) and `MEDIA` in `sw.js` (with the matching name in `index.html`) to clear old saved audio. Audio course lessons are the exception: each has its own version (`v` for the recording, `tl` for the transcript) in `AUC`, so one lesson can change on its own.
 
 ## Layout
 
@@ -76,7 +76,7 @@ Made by a learner, not a teacher. Please report mistakes as [GitHub issues](http
 
 Hands-free → **Audio course**: six teacher-led story lessons (Arrival, The taxi, The hotel, Konbini and shopping, The restaurant, Izakaya and help), 17–21 minutes each, in `course/lesson1.mp3` … `lesson6.mp3`. An English teacher (Kokoro `bm_george`) sets each scene; the Japanese is the woman's voice (`jf_alpha`). Key words are said syllable by syllable, then the sentence word by word, then at normal speed; the teacher explains how each sentence is put together, then it is built up from the end with pauses to repeat. Every lesson opens with a catch-up of earlier lessons and ends with a role-play and mixed practice.
 
-**Transcript** (all six lessons): while a lesson plays, the Transcript button in the player opens a full-screen script that follows the audio. The teacher's lines are in English; Japanese lines show Japanese, romaji and English, and each syllable lights up as it is spoken. The page glides steadily with the audio and lines never change size. In a recall pause the answer stays hidden, with a countdown, until the voice says it (the Answers button shows it always). Tap a line to jump to it; Repeat line replays the current one, and a second press goes one line further back. The data is one small `course/lessonN.tl.json` per lesson, saved with the app so it works offline; the audio files are unchanged, and locked-screen listening works as before.
+**Transcript** (all six lessons): while a lesson plays, the Transcript button in the player opens a full-screen script that follows the audio. The teacher's lines are in English; Japanese lines show Japanese, romaji and English, and each syllable lights up as it is spoken. The page glides steadily with the audio and lines never change size. In a recall pause the answer stays hidden, with a countdown, until the voice says it (the Answers button shows it always). Tap a line to jump to it; Repeat line replays the current one, and a second press goes one line further back. The data is one small `course/lessonN.tl.json` per lesson, saved with the app so it works offline; the screen only follows the audio, so locked-screen listening works exactly the same.
 
 Skip/previous (on screen, lock screen or earphones) jump between scenes; the place in each lesson is remembered on the phone. The lessons are included in **Save for offline**. Scripts and the recording code are on the `build-kit` branch in `course/`.
 
