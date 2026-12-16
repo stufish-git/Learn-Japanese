@@ -74,6 +74,18 @@ Script rules agreed with Stu:
 
 To re-record lesson N: `cd course && nohup python3 lessonN.py &` and poll (about 10 minutes on two cores — longer than one shell call allows). It writes `Lesson N - ….mp3` and its scene list. Copy the mp3 to `course/lessonN.mp3` on `main`, update that lesson's `dur` and `ch` in `AUC` in `index.html`, raise its own `v` there (so phones fetch just that file, not all the audio) and `CORE` in `sw.js`, then push.
 
+### Lesson transcripts (`lessonN.tl.json`)
+
+The app's Transcript screen reads one small timing file per lesson. `lesson.py` now logs a timeline while it records, and the recording is deterministic: re-running lesson 1 gave a file byte-identical to the live mp3, so a transcript can be made for an existing lesson without changing its audio.
+
+1. Once per set-up: `python3 course/make_dur_model.py` (exposes the voice model's own durations beside the audio; needs `model.onnx` in `kk/`).
+2. In `course/`: `nohup python3 lessonN.py &` (10 to 15 minutes). Then `cmp` the new mp3 with `course/lessonN.mp3` on `main`. Identical: leave the live mp3 alone. Different: publish the new mp3 too (raise that lesson's `v`).
+3. `python3 transcript.py N`. It lists any spoken string missing from `disp.py` (proper Japanese with readings, romaji, English) and any whose syllables don't add up. Fix those and run it again; it does not need a new recording.
+4. Copy `lessonN.tl.json` to `course/` on `main`, add `"tl": 1` to that lesson in `AUC` in `index.html`, add `'course/lessonN.tl.json?v=1'` to `CORE_FILES` in `sw.js`, and bump `CORE`.
+
+`transcript_patch.py` holds the screen itself (CSS, HTML, JS), already applied to `index.html` on `main`.
+A recall line (`y` after a question) hides its answer; a repeat (`y` straight after the same phrase, or after "Again." / "Once more.") shows it.
+
 ## 3. Staff lines, What staff say and Signs (Dec 2026)
 
 | File | What it is |
