@@ -10,7 +10,7 @@ File: D  display entries [[ja group, syllables]...], [[romaji unit, syllables]..
 import json,re,sys,glob
 sys.path.insert(0,'/home/claude/kk')
 from syl import romaji_units,KANA,SMALL
-from disp import D as SRC
+from disp import D as SRC,EXTRA
 n=int(sys.argv[1]);HERE='/home/claude/course/'
 src=glob.glob(f'{HERE}Lesson {n} - *.timeline.json')[0]
 T=json.load(open(src));ch=json.load(open(src.replace('.timeline','')))
@@ -24,10 +24,14 @@ def groups(ja):
             else:out.append([c,k])
     return out
 D=[];DI={};C=[];CI={}
+# lessons recorded in one run share a cache, so keep only the clips this lesson plays
+used={(p[0],p[2]) for e in T['tl'] if e[0]=='j' for p in e[4]}|{(p[0],1.0) for e in T['tl'] if e[0]=='g' for p in e[3] if len(p)>1}
+T['mo']=[m for m in T['mo'] if (m[0],m[1]) in used]
 missing=sorted({x[0] for x in T['mo']}-set(SRC))
 if missing:sys.exit('disp.py has no entry for: '+' '.join(missing))
 bad=[]
 for k,sp,mo,dur in T['mo']:
+    mo=[x for i,x in enumerate(mo) if i not in EXTRA.get(k,())]
     if k not in DI:
         ja,ro,en=SRC[k];DI[k]=len(D);D.append([groups(ja),[list(u) for u in romaji_units(ro)],en])
     d=D[DI[k]];a,b=sum(g[1] for g in d[0]),sum(u[1] for u in d[1])

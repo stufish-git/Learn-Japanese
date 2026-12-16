@@ -108,7 +108,7 @@ function txPath(){if(!TX.d||!TX.els.length)return;const L=TX.d.L,b=$('tB'),n=Mat
     for(let q=0;q<n;q++){const r=Math.min(w,q,n-1-q);o[q]=(S[q+r+1]-S[q-r])/(2*r+1)}a=o}
   TX.y=a}
 const txY=t=>{const x=Math.max(0,Math.min(TX.y.length-1.001,t*TXF)),i=Math.floor(x);return TX.y[i]+(TX.y[i+1]-TX.y[i])*(x-i)};
-function txDraw(){$('tB').innerHTML='<div class="tin" id="tIn">'+TX.d.L.map(txLine).join('')+'</div>';TX.els=[...$('tIn').children];TX.cur=-1;TX.hold=0;TX.off=0;txLeaks();txPath();
+function txDraw(){$('tB').innerHTML='<div class="tin" id="tIn">'+TX.d.L.map(txLine).join('')+'</div>';TX.els=[...$('tIn').children];TX.cur=-1;TX.hold=0;TX.off=0;TX.last=undefined;TX.lk='';$('tB').scrollTop=0;txLeaks();txPath();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(TX.open)txPath()})}
 function txLoad(){const c=AUC[AC.i];TX.id=c.id;TX.d=null;$('tT').textContent='Lesson '+c.n+': '+c.name;$('tB').innerHTML='';
   const ok=d=>{TXD[c.id]=d;if(TX.id!==c.id)return;TX.d=d;txDraw();txSync()};
@@ -176,5 +176,5 @@ la.addEventListener('play',()=>{if(TX.hold===Infinity)TX.hold=0});
 document.addEventListener('visibilitychange',()=>{if(TX.open&&document.visibilityState==='visible'){txLock();txLoop()}});
 '''.replace('''${w&&/[はをがでら]$/.test(g[0])&&0?'':''}''','').replace('(gs,w)','gs')
 r('/* Show-staff mode: full-screen card',JS+'/* Show-staff mode: full-screen card')
-r('{"id": "lesson1", "n": 1,','{"id": "lesson1", "tl": 1, "n": 1,')
+for n in range(1,7):r(f'{{"id": "lesson{n}", "n": {n},',f'{{"id": "lesson{n}", "tl": 1, "n": {n},')
 open(F,'w').write(s)

@@ -76,7 +76,7 @@ To re-record lesson N: `cd course && nohup python3 lessonN.py &` and poll (about
 
 ### Lesson transcripts (`lessonN.tl.json`)
 
-The app's Transcript screen reads one small timing file per lesson. `lesson.py` now logs a timeline while it records, and the recording is deterministic: re-running lesson 1 gave a file byte-identical to the live mp3, so a transcript can be made for an existing lesson without changing its audio.
+The app's Transcript screen reads one small timing file per lesson. `lesson.py` now logs a timeline while it records, and the recording is deterministic: re-running all six lessons gave files byte-identical to the live mp3s, so a transcript can be made for an existing lesson without changing its audio.
 
 1. Once per set-up: `python3 course/make_dur_model.py` (exposes the voice model's own durations beside the audio; needs `model.onnx` in `kk/`).
 2. In `course/`: `nohup python3 lessonN.py &` (10 to 15 minutes). Then `cmp` the new mp3 with `course/lessonN.mp3` on `main`. Identical: leave the live mp3 alone. Different: publish the new mp3 too (raise that lesson's `v`).
@@ -84,6 +84,10 @@ The app's Transcript screen reads one small timing file per lesson. `lesson.py` 
 4. Copy `lessonN.tl.json` to `course/` on `main`, add `"tl": 1` to that lesson in `AUC` in `index.html`, add `'course/lessonN.tl.json?v=1'` to `CORE_FILES` in `sw.js`, and bump `CORE`.
 
 `transcript_patch.py` holds the screen itself (CSS, HTML, JS), already applied to `index.html` on `main`.
+Known slips in the recordings (Dec 2026): in the slow lines `お、は、よう` (lesson 1) and `は、ら、え、ま、す` (lesson 2) the voice reads a lone は as the particle "wa". Writing that syllable in katakana (ハ) in the script avoids it when the lesson is next re-recorded.
+
+The glide: `txPath` joins each line's start time to its position, then smooths that path over time, looking ahead as well as back. Lines must keep a fixed height whatever their state, or the path goes wrong.
+
 A recall line (`y` after a question) hides its answer; a repeat (`y` straight after the same phrase, or after "Again." / "Once more.") shows it.
 
 ## 3. Staff lines, What staff say and Signs (Dec 2026)
