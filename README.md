@@ -76,6 +76,8 @@ Made by a learner, not a teacher. Please report mistakes as [GitHub issues](http
 
 Hands-free → **Audio course**: six teacher-led story lessons (Arrival, The taxi, The hotel, Konbini and shopping, The restaurant, Izakaya and help), 17–21 minutes each, in `course/lesson1.mp3` … `lesson6.mp3`. An English teacher (Kokoro `bm_george`) sets each scene; the Japanese is the woman's voice (`jf_alpha`). Key words are said syllable by syllable, then the sentence word by word, then at normal speed; the teacher explains how each sentence is put together, then it is built up from the end with pauses to repeat. Every lesson opens with a catch-up of earlier lessons and ends with a role-play and mixed practice.
 
+**Transcript** (lesson 1 so far): while a lesson with a transcript plays, the Transcript button in the player opens a full-screen script that follows the audio. The teacher's lines are in English; Japanese lines show Japanese, romaji and English, and each syllable lights up as it is spoken. In a recall pause the answer stays hidden, with a countdown, until the voice says it (the Answers button shows it always). Tap a line to jump to it; Repeat line replays the current one, and a second press goes one line further back. The data is `course/lesson1.tl.json`; the audio file is unchanged, and locked-screen listening works as before.
+
 Skip/previous (on screen, lock screen or earphones) jump between scenes; the place in each lesson is remembered on the phone. The lessons are included in **Save for offline**. Scripts and the recording code are on the `build-kit` branch in `course/`.
 
 ## Adding phrases
