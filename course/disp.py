@@ -3,12 +3,12 @@ key: exactly what the voice was given -> (Japanese, romaji, English)
 In the Japanese, [漢字|かな] gives a kanji group and its reading, so syllables can be matched to it.
 Every spoken string in a lesson needs an entry; transcript.py stops if one is missing or its syllables don't add up."""
 # The voice stretches a few syllable-by-syllable lines into one syllable more than is written: which start times to leave out
-EXTRA={'ひゃ、く':[1],'な、ま、ビー、ル':[4]}
+EXTRA={'な、ま、ビー、ル':[4]}
 D={
 'おはようございます':('おはようございます','ohayō gozaimasu','Good morning.'),
 'おはよう':('おはよう','ohayō','early / good morning'),
 'ございます':('ございます','gozaimasu','(polite ending)'),
-'お、は、よう':('お は よう','o ha yō','early / good morning'),
+'お、ハ、よう':('お は よう','o ha yō','early / good morning'),
 'パスポートです':('パスポートです','pasupōto desu',"Here's my passport."),
 'パスポート':('パスポート','pasupōto','passport'),
 'パ、ス、ポー、ト':('パ ス ポー ト','pa su pō to','passport'),
@@ -104,7 +104,7 @@ D={
 'きゅう':('きゅう','kyū','nine'),
 'じゅう':('じゅう','jū','ten'),
 'ひゃく':('[百|ひゃく]','hyaku','a hundred'),
-'ひゃ、く':('ひゃ く','hya ku','a hundred'),
+'ヒャ、ク':('ひゃ く','hya ku','a hundred'),
 'せん':('[千|せん]','sen','a thousand'),
 'ごひゃく':('[五|ご][百|ひゃく]','gohyaku','five hundred'),
 'えん':('[円|えん]','en','yen'),
@@ -123,7 +123,7 @@ D={
 'い、く、ら':('い く ら','i ku ra','how much'),
 'いくらですか':('いくらですか','ikura desu ka','How much is it?'),
 'はらえます':('[払|はら]えます','haraemasu','can pay'),
-'は、ら、え、ま、す':('は ら え ま す','ha ra e ma su','can pay'),
+'ハ、ら、え、ま、す':('は ら え ま す','ha ra e ma su','can pay'),
 'カードで':('カードで','kādo de','with a card'),
 'はらえますか':('[払|はら]えますか','haraemasu ka','can I pay?'),
 'カードではらえますか':('カードで[払|はら]えますか','kādo de haraemasu ka','Can I pay by card?'),

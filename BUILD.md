@@ -28,6 +28,7 @@ It was used for every content update since the first release.
      then build `en_voices.npz` from the four English `.bin` files
      (`np.savez('en_voices.npz', **{n: np.fromfile(n+'.bin', np.float32).reshape(-1,1,256) for n in [...]})`).
 3. Check the files against `data/model-sha256.txt`. **Use exactly these files**: the syllable timings depend on them.
+   (`en_voices.npz` always fails this check, because the file records when it was made. The `.bin` files are the ones that matter.)
 
 ## 1. Add a phrase (the recipe used for introductions, itadakimasu, otsumami…)
 
@@ -62,6 +63,12 @@ Six teacher-led lessons, one mp3 each, in `course/` on `main`. Everything to cha
 | `lesson.py` | The recording engine: George (`bm_george`) narrates; any `{かな}` inside his line is spoken by the Japanese voice (`jf_alpha`), so Japanese words are never read by the English voice. Helpers: `g` teacher line, `j` Japanese, `y` pause then answer, `teach` (syllables → word by word → normal speed), `chain` (build from the end), `m` scene marker. Pause = 1.3 s + 1.8 × phrase length. |
 | `phr.py` | Every Japanese line used, written in kana for reading accuracy (は written わ and を written お where the voice needs it; kanji only where kana misreads, e.g. 拝見, 免税). |
 | `lesson1.py` … `lesson6.py` | The scripts. Edit the English or Japanese here. |
+| `disp.py` | What the transcript shows for each spoken string: proper Japanese with readings, romaji and English. |
+| `check_readings.py` | Run before recording: finds strings the voice would misread, and syllable counts that don't match. |
+| `make_dur_model.py` | One-off per set-up: exposes the voice model's own timings. `lesson.py` needs its output. |
+| `transcript.py` | Turns a recorded lesson's timeline into `lessonN.tl.json`. |
+| `update_lesson.py` | Puts a re-recorded lesson's length, scene times and version numbers into both pages, `sw.js` and `course.json`. |
+| `transcript_patch.py` | The Transcript screen (CSS, HTML, JS), already applied to both pages. |
 | `course.json` | Lesson names, lengths and scene start times, as injected into the app. |
 | `course_patch.py` | Adds the Audio course to a page that doesn't have it yet (already applied to both `index.html` on `main` and the Claude-artifact page). |
 
@@ -72,23 +79,32 @@ Script rules agreed with Stu:
 - Numbers: always the English before the Japanese. Teach in three rounds: learn (English, Japanese, repeat), recall in order, recall mixed up. Never a long count from memory. George says "Number four", not "Four" (single number words came out unclear).
 - Each lesson opens with a catch-up of earlier lessons and reuses earlier patterns.
 
-To re-record lesson N: `cd course && nohup python3 lessonN.py &` and poll (about 10 minutes on two cores — longer than one shell call allows). It writes `Lesson N - ….mp3` and its scene list. Copy the mp3 to `course/lessonN.mp3` on `main`, update that lesson's `dur` and `ch` in `AUC` in `index.html`, raise its own `v` there (so phones fetch just that file, not all the audio) and `CORE` in `sw.js`, then push.
+- In slow, split-up lines, write a lone は as ハ, and ひゃ as ヒャ. The voice reads a lone は as the particle "wa" and a split ひゃ as "hiya". (Lessons 1 and 2 were re-recorded on 16 Dec 2026 to fix お・は・よう, は・ら・え・ま・す and ひゃ・く.)
 
-### Lesson transcripts (`lessonN.tl.json`)
+### Re-recording a lesson, or adding one
 
-The app's Transcript screen reads one small timing file per lesson. `lesson.py` now logs a timeline while it records, and the recording is deterministic: re-running all six lessons gave files byte-identical to the live mp3s, so a transcript can be made for an existing lesson without changing its audio.
+The lessons live in two places that must be kept the same: `index.html` and `course/` on `main`, and the version inside Claude (an artifact). `japan-phrases.html` on this branch is a copy of the Claude version's page.
 
-1. Once per set-up: `python3 course/make_dur_model.py` (exposes the voice model's own durations beside the audio; needs `model.onnx` in `kk/`).
-2. In `course/`: `nohup python3 lessonN.py &` (10 to 15 minutes). Then `cmp` the new mp3 with `course/lessonN.mp3` on `main`. Identical: leave the live mp3 alone. Different: publish the new mp3 too (raise that lesson's `v`).
-3. `python3 transcript.py N`. It lists any spoken string missing from `disp.py` (proper Japanese with readings, romaji, English) and any whose syllables don't add up. Fix those and run it again; it does not need a new recording.
-4. Copy `lessonN.tl.json` to `course/` on `main`, add `"tl": 1` to that lesson in `AUC` in `index.html`, add `'course/lessonN.tl.json?v=1'` to `CORE_FILES` in `sw.js`, and bump `CORE`.
+1. Once per set-up: `python3 course/make_dur_model.py`.
+2. Edit `lessonN.py` (and `phr.py` for new Japanese). Add any new spoken string to `disp.py`, then run `python3 check_readings.py` in `course/` until nothing is left to look at.
+3. `mkdir -p /home/claude/course`, then in `course/`: `nohup python3 lessonN.py &`. Allow 10 to 15 minutes on two cores; that is longer than one shell call, so poll. Run lessons one after another, not side by side. It writes the mp3, its scene list and its timeline to `/home/claude/course/`.
+4. `python3 transcript.py N` makes `lessonN.tl.json`. If it stops over a missing string or a syllable count, fix `disp.py` and run it again; no new recording is needed.
+5. `python3 update_lesson.py N <audio version> <main>/index.html japan-phrases.html <main>/sw.js`. Use the next number up for the audio version (lessons 1 and 2 are on 22, lesson 3 on 21, 4 to 6 on the page's `AV`). Phones then fetch only that lesson.
+6. Copy the mp3 to `course/lessonN.mp3` and the timing file to `course/lessonN.tl.json`.
+7. Bump `CORE` in `sw.js`, test, and push `main`.
+8. Publish the same page, mp3 and timing file to the Claude version, then commit this branch.
 
-`transcript_patch.py` holds the screen itself (CSS, HTML, JS), already applied to `index.html` on `main`.
-Known slips in the recordings (Dec 2026): in the slow lines `お、は、よう` (lesson 1) and `は、ら、え、ま、す` (lesson 2) the voice reads a lone は as the particle "wa". Writing that syllable in katakana (ハ) in the script avoids it when the lesson is next re-recorded.
+Recording is deterministic: with the same script and model files the mp3 comes out byte for byte the same (checked on all six lessons), so `cmp` shows whether the audio really changed. If only `disp.py` changed, skip the mp3 and just raise that lesson's `tl` in both pages and its `?v=` in `sw.js`.
 
-The glide: `txPath` joins each line's start time to its position, then smooths that path over time, looking ahead as well as back. Lines must keep a fixed height whatever their state, or the path goes wrong.
+A brand-new lesson also needs an entry in `AUC` in both pages and its `tl.json` in `CORE_FILES` in `sw.js`.
 
-A recall line (`y` after a question) hides its answer; a repeat (`y` straight after the same phrase, or after "Again." / "Once more.") shows it.
+### How the Transcript screen works
+
+- It only reads the audio's position, so the lesson plays the same whether or not it is open, and with the screen locked.
+- **The glide:** `txPath` joins each line's start time to its place on the page, then smooths that path over time, looking ahead as well as back, so the next line is arriving before it is spoken. Lines must keep a fixed height whatever their state, or the path goes wrong. Change only colour and opacity. (An earlier version enlarged the current line and felt jumpy.)
+- **Recall and repeat:** `y` after a question hides its answer until it is spoken. `y` straight after the same phrase, or after "Again." or "Once more.", shows it as "Repeat it". `txLeaks` finds other copies of a hidden answer nearby and fades them out during the pause.
+- `transcript.py` describes the timing file's format at the top.
+- To change the screen, edit it in `index.html` and make the same change in the Claude version. `transcript_patch.py` records the version first applied on 16 Dec 2026 and only works on a page without a transcript.
 
 ## 3. Staff lines, What staff say and Signs (Dec 2026)
 
